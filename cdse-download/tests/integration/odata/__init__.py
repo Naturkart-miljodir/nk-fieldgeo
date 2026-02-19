@@ -1,0 +1,1 @@
+"""OData integration tests package."""

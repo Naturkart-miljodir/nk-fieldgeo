@@ -1,0 +1,44 @@
+dataset_name: "ano"
+description: "Arealrepresentativ naturovervåking (ANO) point data"
+spatial_type: "point"
+nin_version: "NiN2.3"
+
+# Dataset paths and output settings
+raw_dataset_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/raw/ano/naturovervaking_eksport_20250928.gpkg"
+processed_save_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/ano/ano_filtered_250m2_buffered_20250928.gpkg"
+
+column_mappings:
+  ano_punkt_id: polygon_id
+  kartleggingsenhet_250m2: nin_code
+  andel_kartleggingsenhet_250m2: nin_coverage
+  registeringsdato: survey_date
+  geometry: geometry
+
+quality_filters:
+  - name: remove_no_nin_code
+    description: "Remove entries without NiN classification"
+    condition: "kartleggingsenhet_250m2.notna()"
+
+  - name: coverage_threshold
+    description: "Keep only entries with >= 50% coverage"
+    condition: "andel_kartleggingsenhet_250m2 >= 50"
+
+  - name: remove_duplicates
+    description: "Remove duplicate IDs, keep first occurrence"
+    method: drop_duplicates
+    subset: [polygon_id]
+
+  - name: remove_na_after_conversion
+    description: "Remove entries with null NiN codes after version conversion"
+    condition: "nin_code.notna()"
+
+  - name: remove_multi_class
+    description: "Remove entries with multi-class assignments (containing |)"
+    method: remove_multi_class
+
+preprocessing:
+  spatial_deduplication:
+    enabled: true
+    strategy: "single_class_only"
+  fix_geometries: true  # Fix invalid geometries using make_valid()
+  validate_nin_codes: true  # Validate and fix NiN codes against hierarchy (adds NA- prefix if missing)

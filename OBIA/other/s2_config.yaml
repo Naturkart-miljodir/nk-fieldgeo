@@ -1,0 +1,24 @@
+predict_dataset:
+  class_path: geoml.datasets.CompositeDataset
+  init_args:
+    pattern: s2_ds
+    datasets:
+      s2_ds: &s2_ds
+        class_path: geoml.datasets.S2Dataset
+        init_args:
+          s2_pattern: /mnt/s/External_data/Sentinel-2/test/L2A/2023/*/32VNP/*/*SCL.tif
+          ts_length: -1 # TODO hanlde properly
+          ts_mode: all
+predict_sampler:
+  class_path: geoml.samplers.GridSampler
+  init_args:
+    shape: [256, 256]
+    stride: [256, 256]
+    #aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/dovre.gpkg
+    aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/temp/32VNP.gpkg
+    export_windows: data/windows_val.gpkg
+dataloader_kwargs:
+  batch_size: 1  # variable length timeseries so batch size is 1
+  num_workers: 16
+  #prefetch_factor: 2
+  persistent_workers: false

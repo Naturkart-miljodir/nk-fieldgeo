@@ -1,0 +1,49 @@
+[project]
+name = "clms-download"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "David Volgyes", email = "david.volgyes@fieldgeo.no" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ruamel.yaml>=0.18.0",
+    "click>=8.0.0",
+    "loguru>=0.7.0",
+    "geopandas>=0.14.0",
+    "httpx>=0.25.0",
+    "pyjwt>=2.8.0",
+    "aiofiles>=23.0.0",
+    "shapely>=2.0.0",
+    "pandas>=2.0.0",
+    "cryptography>=45.0.5",
+    "colorama>=0.4.6",
+    "humanize>=4.12.3",
+    "beautifulsoup4>=4.13.4",
+    "owslib>=0.34.1",
+    "diskcache>=5.6.3",
+    "tqdm>=4.66.0",
+]
+
+[project.scripts]
+clms-query = "clms_download.cli:query_cli"
+clms-download = "clms_download.cli:download_cli"
+
+[build-system]
+requires = ["uv_build>=0.7.19,<0.8"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "clms_download"
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "coverage>=7.9.2",
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "pytest-asyncio>=0.21.0",
+    "types-aiofiles>=24.1.0.20250708",
+    "mypy>=1.16.1",
+]

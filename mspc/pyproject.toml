@@ -1,0 +1,42 @@
+[project]
+name = "mspc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pystac-client>=0.8.0",
+    "planetary-computer>=1.0.0",
+    "pystac>=1.13.0",
+    "geopandas>=1.1.1",
+    "click>=8.2.1",
+    "loguru>=0.7.3",
+    "httpx>=0.28.1",
+    "rasterio>=1.4.3",
+    "xarray>=2024.1.0",
+    "odc-stac>=0.4.0",
+    "tqdm>=4.66.0",
+    "zarr>=2.18.0",
+    "diskcache>=5.6.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.9"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mspc"
+module-root = ""
+
+[project.scripts]
+mspc = "mspc.cli:cli"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "coverage>=7.10.1",
+    "ruff>=0.12.8",
+    "mypy>=1.0.0",
+    "pytest-mock>=3.14.1",
+]

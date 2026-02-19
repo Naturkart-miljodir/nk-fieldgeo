@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# Dataset paths - modify these as needed
+DATASET_PATHS=(
+    "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/20045_Lavland_Naturkart/ano_filtered_250m2_buffered_lavland_20250928.gpkg"
+)
+
+# Dataset names (optional - will use filenames if not provided)
+DATASET_NAMES=(
+    "ano"
+)
+
+# Output paths
+FILE_STEM="ano_test_one-hot_lavland_20251009"
+OUTPUT_ROOT="/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/merged"
+
+OUTPUT_PATH="$OUTPUT_ROOT/${FILE_STEM}.gpkg"
+SUMMARY_PATH="$OUTPUT_ROOT/${FILE_STEM}_ht_summary.csv"
+
+# Options
+ENCODING="one_hot"  # or "none"
+NO_GEOMETRY=""   # set to "--no-geometry" to exclude geometry
+RESOLVE_OVERLAPS="--resolve-overlaps"
+RES_STRATEGY="--overlap-strategy dataset_priority"
+
+echo "Merging NiN datasets..."
+echo "Datasets: ${DATASET_PATHS[*]}"
+echo "Output: $OUTPUT_PATH"
+echo "Summary: $SUMMARY_PATH"
+
+# Build the command
+CMD="uv run nin-tools create-ml-dataset"
+
+# Add dataset paths
+for path in "${DATASET_PATHS[@]}"; do
+    CMD="$CMD \"$path\""
+done
+
+# Add dataset names if provided
+if [ ${#DATASET_NAMES[@]} -gt 0 ]; then
+    for name in "${DATASET_NAMES[@]}"; do
+        CMD="$CMD -n \"$name\""
+    done
+fi
+
+# Add other options
+CMD="$CMD -o \"$OUTPUT_PATH\""
+CMD="$CMD -s \"$SUMMARY_PATH\""
+CMD="$CMD -e $ENCODING"
+CMD="$CMD $NO_GEOMETRY"
+CMD="$CMD $RESOLVE_OVERLAPS"
+CMD="$CMD $RES_STRATEGY"
+
+echo "Running: $CMD"
+eval $CMD
+
+echo "DONE!"
+echo "Validating dataset..."
+
+uv run nin-tools validate-dataset \
+    $OUTPUT_PATH -v

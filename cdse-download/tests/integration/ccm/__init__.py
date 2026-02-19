@@ -1,0 +1,1 @@
+"""CCM (Copernicus Contributing Missions) integration tests."""

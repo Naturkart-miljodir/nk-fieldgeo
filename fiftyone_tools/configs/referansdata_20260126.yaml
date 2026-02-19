@@ -1,0 +1,143 @@
+# Configuration for extracting predictions for referansdata geometries
+# Uses existing geometries from a geopackage to extract predictions from raster
+
+# Step 1: Extract predictions for all geometries in the geopackage
+extract:
+  # Input from prepare_predictions_raster
+  input: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/sallir/fjell/falk_felt_digital_20260126.gpkg
+  output: ./experiments/referansdata_20260126/referansdata_20260126_enriched.gpkg
+
+  # Raster sources
+  dtm: /mnt/s/External_data/NDH/Norway_DTM_1m_2023_25833.tif
+  twi: /mnt/s/External_data/NDH/derived_features/Norway_TWI_10m_2023_UTM33.tif
+
+  # Administrative boundaries
+  kommuner: /mnt/s/External_data/norway_vector/norway_kommuner.gpkg
+  fylker: /mnt/s/External_data/norway_vector/norway_fylker2020.gpkg
+
+  # Biogeographic zones
+  bioklimatiske_soner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/Bioklimatiske_Soner.shp
+  bioklimatiske_seksjoner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/Bioklimatiske_Seksjoner.shp
+  bioklimatiske_soner_seksjoner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/bioclimatic_combinations.gpkg
+
+  # Data provenance
+  rgb_mosaic: /mnt/s/Projects/18976_Palsmyr_2024-2025/metadata/flybilder_mosaikk/mosaic_coverage_by_project.gpkg
+  dtm_mosaic: /mnt/s/Projects/18976_Palsmyr_2024-2025/metadata/terrengdata_mosaikk/footprints-NDH-1m-DTM.gpkg
+
+# Step 3: Prepare polygon-centric tiles for visualization
+prepare_polygon:
+  # Raster mosaics
+  rgb: /mnt/g/08_RSA_Proc/External_data/MosaikkOmlopNorge_1m/norway_ortho_1m_25833_v2.tif
+  ae: /mnt/g/08_RSA_Proc/External_data/AlphaEarth/AE-2024.tif
+
+  # Labels from enriched predictions
+  labels: ./experiments/referansdata_20260126/referansdata_20260126_enriched.gpkg
+
+  # Output directory
+  output: ./experiments/referansdata_20260126
+
+  # Processing parameters
+  padding: 100.0  # meters around each polygon
+  clip_mode: square  # or buffer
+  label_col: nin_name  # or nin_name, depending on your preference
+  # Options: "segmentations", "detections", "sample"
+  embedding_levels: ["segmentations", "detections"]
+  # Aggregation methods for embeddings
+  aggregation_methods: ["median", "percentile_75", "max"]
+  seed: 42
+  save_geotiff: false
+  include_columns:
+  - geom_id
+  - survey_date
+  - dataset_id
+  - nin_name
+  - source_dataset
+  - latitude
+  - longitude
+  - area_m2
+  - elevation_median
+  - elevation_std
+  - slope_median
+  - slope_std
+  - twi_median
+  - twi_std
+  - kommmune
+  - fylke
+  - bioklimatisk_sone
+  - bioklimatisk_seksjon
+  - bioklimatisk_sone_seksjon
+  - rgb_project
+  - rgb_year
+  - dtm_project
+  - dtm_year
+
+# Step 4: Visualize in FiftyOne
+visualize:
+  data_dir: ./experiments/referansdata_20260126
+  dataset_name: referansdata_20260126
+  dataset_type: "COCODetectionDataset"
+  label_types: ["detections", "segmentations"]
+  label_field: "categories"
+  compute_viz: true
+  persistent: true
+  overwrite: false
+  max_samples: null
+  opacity: 0.5
+  qml_style: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Delivery/2025_delivery/qgis_style/random-forest-classfier-with-slic-segmentation-model.qml
+
+# Field visibility configuration
+fields:
+  # Sample-level fields to import from COCO image metadata
+  sample_fields: []  # Empty for now - add custom image-level fields here if needed
+
+  # Annotation-level fields to keep (embeddings always kept automatically)
+  annotation_fields:
+   - geom_id
+   - survey_date
+   - dataset_id
+   - nin_name
+   - source_dataset
+   - latitude
+   - longitude
+   - area_m2
+   - elevation_median
+   - elevation_std
+   - slope_median
+   - slope_std
+   - twi_median
+   - twi_std
+   - kommmune
+   - fylke
+   - bioklimatisk_sone
+   - bioklimatisk_seksjon
+   - bioklimatisk_sone_seksjon
+   - rgb_project
+   - rgb_year
+   - dtm_project
+   - dtm_year
+
+  # Fields to promote from annotation to sample level (for single-annotation images)
+  promote_annotations_to_sample_fields:
+   - geom_id
+   - survey_date
+   - dataset_id
+   - nin_name
+   - source_dataset
+   - latitude
+   - longitude
+   - area_m2
+   - elevation_median
+   - elevation_std
+   - slope_median
+   - slope_std
+   - twi_median
+   - twi_std
+   - kommmune
+   - fylke
+   - bioklimatisk_sone
+   - bioklimatisk_seksjon
+   - bioklimatisk_sone_seksjon
+   - rgb_project
+   - rgb_year
+   - dtm_project
+   - dtm_year

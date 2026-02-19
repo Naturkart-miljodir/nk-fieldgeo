@@ -1,0 +1,35 @@
+# Configuration for Sallir Labels dataset
+# NiN 3.0 labels from Sallir mapping project
+
+dataset_name: sallir_fjell_digital
+description: Sallir nature type labels (2D mapping, merged dataset)
+spatial_type: polygon
+nin_version: NiN3.0
+
+# Dataset paths and output settings
+raw_dataset_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Data/nin3_labels/Sallir/merged/2D_20250509_sallir_labels_cleaned.gpkg
+processed_save_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/sallir/fjell/sallir_fjell_digital_20250928.gpkg
+
+# Column mappings (source column -> target column)
+column_mappings:
+  geometry: geometry
+  id: polygon_id
+  hovedtype_kode: nin_code
+  dato: survey_date
+
+# Quality filters
+quality_filters:
+  - name: remove_no_nin_code
+    description: Remove entries without NiN hovedtype code
+    condition: hovedtype_kode.notna()
+
+  - name: remove_empty_geometries
+    description: Remove entries with empty geometries
+    method: drop_duplicates
+    subset:
+      - geometry
+
+# Preprocessing
+preprocessing:
+  fix_geometries: true  # Fix invalid geometries using make_valid()
+  validate_nin_codes: true  # Validate and fix NiN codes against hierarchy (adds NA- prefix if missing)

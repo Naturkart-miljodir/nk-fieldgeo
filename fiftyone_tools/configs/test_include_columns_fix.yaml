@@ -1,0 +1,32 @@
+# Test config to verify include_columns fix
+# This will test with just 10 samples to verify NA_* columns are excluded
+
+prepare_polygon:
+  rgb: /mnt/g/08_RSA_Proc/External_data/MosaikkOmlopNorge_1m/norway_ortho_1m_25833_v2.tif
+  ae: /mnt/g/08_RSA_Proc/External_data/AlphaEarth/AE-2024.tif
+  labels: ./experiments/random_tiles_rasmark/predictions_rasmark_3000samples_enriched.gpkg
+  output: ./experiments/test_include_columns_fix/
+  padding: 100.0
+  clip_mode: square
+  label_col: class_1
+  seed: 42
+  save_geotiff: false
+  max_samples: 10  # Just test with 10 samples
+
+  # Embedding computation
+  embedding_levels: ["segmentations", "detections"]
+  aggregation_methods: ["median"]
+
+  # The critical part - include_columns should exclude NA_* fields
+  include_columns:
+    - geom_id
+    - class_id
+    - class_1
+    - confidence_1
+    - longitude
+    - latitude
+    - area_m2
+    - elevation_median
+    - slope_median
+    - kommune
+    - fylke

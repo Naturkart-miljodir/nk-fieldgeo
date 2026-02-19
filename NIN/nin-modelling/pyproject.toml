@@ -1,0 +1,38 @@
+[project]
+name = "nin-modelling"
+version = "0.1.0"
+description = "NiN (Norwegian Nature Types) modelling project with data processing and conversion utilities"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.3.0",
+    "contextily>=1.6.2",
+    "fiona>=1.10.1",
+    "geopandas>=1.1.1",
+    "matplotlib>=3.10.6",
+    "notebook>=7.4.5",
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.2",
+    "pyyaml>=6.0.2",
+    "scikit-learn>=1.7.2",
+    "seaborn>=0.13.2",
+]
+
+[project.scripts]
+nin-tools = "nin_tools.cli:cli"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["nin_tools"]
+
+[dependency-groups]
+dev = [
+    "isort>=6.0.1",
+    "mypy>=1.17.1",
+    "pre-commit>=4.3.0",
+    "pytest>=8.4.2",
+    "ruff>=0.13.0",
+]

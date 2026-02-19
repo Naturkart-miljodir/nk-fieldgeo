@@ -1,0 +1,1 @@
+"""Test fixtures package for CDSE download tests."""

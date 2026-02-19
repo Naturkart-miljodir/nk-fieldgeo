@@ -1,0 +1,288 @@
+trainer:
+  accelerator: auto
+  max_epochs: 1000
+  gradient_clip_val: 10
+  log_every_n_steps: 10
+  benchmark: true
+  accumulate_grad_batches: 1
+  #profiler:
+  #  class_path: pytorch_lightning.profilers.AdvancedProfiler
+  #  init_args:
+  #    filename: profiler
+  logger:
+    class_path: pytorch_lightning.loggers.TensorBoardLogger
+    init_args:
+      save_dir: logs
+      name: null
+      version: null
+  callbacks:
+  - class_path: pytorch_lightning.callbacks.ModelCheckpoint
+    init_args:
+      monitor: val/F1
+      mode: max
+      save_top_k: 3
+      save_last: true
+      filename: '{epoch}-{step}'
+#  - class_path: geoml.callbacks.ExportONNXModel
+#    init_args:
+#      monitor: val/F1
+#      mode: max
+#      top_k: 3
+
+model:
+  loss:
+    class_path: geoml.losses.GeomlLossWrapper
+    init_args:
+      prediction_key: nin_pred
+      label_key: nin
+      mask_keys: [dtm_mask, rgb_mask, ae_mask, nin_mask]
+      loss:
+        #class_path: geoml.losses.FocalLoss
+        #init_args:
+        #  gamma: 2
+        #  reduction: mean
+        class_path: torch.nn.CrossEntropyLoss
+        init_args:
+          reduction: mean
+      #class_weights: [1, 1, 1, 1, 5, 1, 1, 1, 6, 1, 1, 1, 5, 2] # External
+      class_weights: [1, 1, 1, 1, 1, 1, 2.4, 1.5, 10, 10, 1, 1, 10, 7.2] # Project
+  network:
+    class_path: geoml.networks.FoundationNetwork
+    init_args:
+      n_classes: 14
+      prediction_key: nin_pred
+      ae_key: ae
+      dtm_key: dtm
+      rgb_key: rgb
+      pre_processing:
+      - class_path: geoml.transforms.GeomlTransformWrapper
+        init_args:
+          keys: [rgb]
+          transforms:
+          - class_path: torchvision.transforms.Normalize
+            init_args:
+              mean: [0]
+              std: [255]
+      - class_path: geoml.transforms.GeomlTransformWrapper
+        init_args:
+          keys: [dtm]
+          transforms:
+          - class_path: geoml.transforms.Hillshade
+  learning_rate: 0.001
+  metrics:
+    F1:
+      class_path: geoml.metrics.GeomlMetricWrapper
+      init_args:
+        metric:
+          class_path: torchmetrics.classification.MulticlassF1Score
+          init_args:
+            num_classes: 14
+            average: macro
+        prediction_key: nin_pred
+        label_key: nin
+        mask_keys: [rgb_mask, dtm_mask, ae_mask, nin_mask]
+    CM:
+      class_path: geoml.metrics.GeomlMetricWrapper
+      init_args:
+        metric:
+          class_path: torchmetrics.classification.MulticlassConfusionMatrix
+          init_args:
+            num_classes: 14
+            normalize: 'none'
+        prediction_key: nin_pred
+        label_key: nin
+        mask_keys: [rgb_mask, dtm_mask, ae_mask, nin_mask]
+    CM_norm:
+      class_path: geoml.metrics.GeomlMetricWrapper
+      init_args:
+        metric:
+          class_path: torchmetrics.classification.MulticlassConfusionMatrix
+          init_args:
+            num_classes: 14
+            normalize: 'true'
+        prediction_key: nin_pred
+        label_key: nin
+        mask_keys: [rgb_mask, dtm_mask, ae_mask, nin_mask]
+  augmentations:
+  # RGB augments
+  - class_path: geoml.transforms.GeomlAugmentationWrapper
+    init_args:
+      keys: [rgb]
+      normalize: 255
+      augmentations:
+      - class_path: torchvision.transforms.v2.ColorJitter
+        init_args:
+          brightness: 0.2
+          contrast: 0.2
+          saturation: 0.2
+          hue: 0.05
+      - class_path: torchvision.transforms.v2.GaussianBlur
+        init_args:
+          kernel_size: 3
+          sigma: [0.1, 0.5]
+      - class_path: torchvision.transforms.v2.GaussianNoise
+        init_args:
+          mean: 0.0
+          sigma: 0.01
+          clip: false
+      - class_path: torchvision.transforms.v2.RandomAdjustSharpness
+        init_args:
+          sharpness_factor: 1.5
+          p: 0.3
+      - class_path: torchvision.transforms.v2.RandomEqualize
+        init_args:
+          p: 0.2
+  # DTM augments
+  - class_path: geoml.transforms.GeomlAugmentationWrapper
+    init_args:
+      keys: [dtm]
+      augmentations:
+      - class_path: torchvision.transforms.v2.GaussianBlur
+        init_args:
+          kernel_size: 3
+          sigma: [0.1, 0.5]
+      - class_path: torchvision.transforms.v2.GaussianNoise
+        init_args:
+          mean: 0.0
+          sigma: 0.01
+          clip: false
+  # AE augments
+  - class_path: geoml.transforms.GeomlAugmentationWrapper
+    init_args:
+      keys: [ae]
+      augmentations:
+      - class_path: geoml.transforms.RandomFeatureRotation
+        init_args:
+          epsilon: 0.2
+          p: 1
+  # geometric augments
+  - class_path: geoml.transforms.GeomlAugmentationWrapper
+    init_args:
+      keys: [rgb, dtm, nin, ae, rgb_mask, dtm_mask, nin_mask, ae_mask]
+      augmentations:
+      - class_path: torchvision.transforms.v2.RandomHorizontalFlip
+        init_args:
+          p: 0.5
+      - class_path: torchvision.transforms.v2.RandomVerticalFlip
+        init_args:
+          p: 0.5
+      - class_path: torchvision.transforms.v2.RandomAffine
+        init_args:
+          degrees: 10
+          translate: [0.1, 0.1]
+          scale: [0.9, 1.1]
+data:
+  train_dataset: &train_dataset
+    class_path: geoml.datasets.CompositeDataset
+    init_args:
+      pattern: rgb_ds & dtm_ds & ae_ds & nin_ds
+      datasets:
+        rgb_ds: &rgb_ds
+          class_path: geoml.datasets.RasterDataset
+          init_args:
+            raster_path: /mnt/work/datasets/norway_ortho_1m/norway_ortho_1m_25833.tif
+            name: rgb
+            bbox_coverage: true
+        dtm_ds: &dtm_ds
+          class_path: geoml.datasets.RasterDataset
+          init_args:
+            raster_path: /mnt/work/datasets/norway_dtm_1m/Norway_DTM_1m_2023_25833.tif
+            name: dtm
+            bbox_coverage: true
+        ae_ds: &ae_ds
+          class_path: geoml.datasets.RasterDataset
+          init_args:
+            raster_path: /mnt/work/datasets/alpha_earth/AE-2024.tif
+            name: ae
+            bbox_coverage: true
+            network_read_scale: 8
+        nin_ds:
+          class_path: geoml.datasets.VectorDataset
+          init_args:
+            shapes_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_project_20250928.gpkg
+            classes: &nin_classes
+            - 'NA-F'     # vann
+            - 'NA-IA01'  # is
+            - 'NA-TA01'  # nakent berg
+            - 'NA-TA03'  # arktisk-alpin hei og leside (nin2: fjellhei, leiside og tundra)
+            - 'NA-TA04'  # arktisk-alpin grasmark (nin2: fjellgrashei og grastundra)
+            - 'NA-TC08'  # snoleie
+            - 'NA-TD01'  # rasmark
+            - 'NA-TD06'  # rabbe
+            - 'NA-TE02'  # aktiv skredmark
+            - 'NA-TE05'  # oppfrysningsmark
+            - 'NA-TG01'  # nakne losmasser (nin2: blokkmark)
+            - 'NA-VA01'  # apen jordvannsmyr
+            - 'NA-VC03'  # grunnkilde (nin2: kaldkilde)
+            - 'NA-VC04'  # vat- og kilde snoleie (nin2: vatsnoleie og snoleiekilde)
+            name: nin
+            #sample_weights: [1, 2, 1, 0.3, 10, 10, 10, 5, 10, 2, 4, 2, 10 ,10] # External
+            sample_weights: [5, 1, 5, 1, 10, 10, 10, 10, 10, 10, 8, 10, 10, 10] # Project
+  val_dataset: *train_dataset
+  test_dataset:
+    class_path: geoml.datasets.CompositeDataset
+    init_args:
+      pattern: rgb_ds & dtm_ds & ae_ds & nin_ds
+      datasets:
+        rgb_ds: *rgb_ds
+        dtm_ds: *dtm_ds
+        ae_ds: *ae_ds
+        nin_ds:
+          class_path: geoml.datasets.VectorDataset
+          init_args:
+            #shapes_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_ano_test_set_20251001.gpkg
+            shapes_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_project_20250928.gpkg
+            classes: *nin_classes
+            name: nin
+  predict_dataset:
+    class_path: geoml.datasets.CompositeDataset
+    init_args:
+      pattern: rgb_ds & dtm_ds & ae_ds
+      datasets:
+        rgb_ds: *rgb_ds
+        dtm_ds: *dtm_ds
+        ae_ds: *ae_ds
+      write_config:
+        resolution: 1
+        overlap: 32
+        mode: argmax
+        nodata: 255
+  train_sampler:
+    class_path: geoml.samplers.GridSampler
+    init_args:
+      shape: [1024, 1024]
+      stride: [1024, 1024]
+      aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/splits/splits_train.gpkg
+      aoi_exclude_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/trollheimen.gpkg
+      weighted: true
+      shuffled: true
+      num_samples: 1600
+      export_windows: data/windows_train.gpkg
+  val_sampler: &val_sampler
+    class_path: geoml.samplers.GridSampler
+    init_args:
+      shape: [1024, 1024]
+      stride: [1024, 1024]
+      aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/trollheimen.gpkg
+      export_windows: data/windows_val.gpkg
+  test_sampler:
+    class_path: geoml.samplers.GridSampler
+    init_args:
+      shape: [1024, 1024]
+      stride: [1024, 1024]
+      #aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/fjell_simple.gpkg
+      aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/splits/splits_test.gpkg
+      export_windows: data/windows_test.gpkg
+  predict_sampler:
+    class_path: geoml.samplers.GridSampler
+    init_args:
+      shape: [2048, 2048]
+      stride: [1984, 1984]
+      #aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/dovre.gpkg
+      aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/fjell_simple.gpkg
+      export_windows: data/windows_pred.gpkg
+  dataloader_kwargs:
+    batch_size: 2
+    num_workers: 12
+    #prefetch_factor: 2
+    #persistent_workers: false

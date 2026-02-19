@@ -1,0 +1,66 @@
+dataset_name: "md_naturtyper"
+description: "Nation-wide polygon data with NiN 2.3 classifications"
+spatial_type: "polygon"
+nin_version: "NiN2.3"
+
+# Dataset paths and output settings
+raw_dataset_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/raw/md_naturtyper/md_naturtyper_fixgeom_20250930.gpkg"
+processed_save_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/md_naturtyper/md_naturtyper_filtered_20250930.gpkg"
+
+column_mappings:
+  OBJECTID: polygon_id
+  ninKartleggingsenheter: nin_code
+  nøyaktighetsklasse: quality
+  usikkerhet: nin_uncertainty
+  kartleggingsdato: survey_date
+  geometry: geometry
+
+quality_filters:
+  - name: exclude_limnic_freshwater
+    description: "Remove limnic/freshwater systems (L, F, M types)"
+    method: exclude_hovedtypegruppe
+    exclude_values: ["L", "F", "M", "H"]
+
+  - name: exclude_low_delineation_quality
+    description: "Remove polygons with low delineation confidence"
+    condition: "nøyaktighetsklasse != 'Mindre god (>50m)'"
+
+  - name: exclude_high_uncertainty
+    description: "Remove high uncertainty records (keep only records with uncertainty == 'Nei')"
+    condition: "usikkerhet != 'Ja'"
+
+  - name: remove_no_nin_code
+    description: "Remove entries without NiN classification"
+    condition: "ninKartleggingsenheter.notna()"
+
+  - name: remove_duplicates
+    description: "Remove duplicate object IDs, keep first occurrence"
+    method: drop_duplicates
+    subset: [polygon_id]
+
+  - name: remove_na_after_conversion
+    description: "Remove entries with null NiN codes after version conversion"
+    condition: "nin_code.notna()"
+
+  - name: remove_multi_class
+    description: "Remove entries with multi-class assignments (containing |)"
+    method: remove_multi_class
+
+  - name: exclude_kartleggingsenhet_pattern
+    description: "Filter out specific unwanted kartleggingsenheter types (e.g., E-types 1:20,000)"
+    method: exclude_kartleggingsenhet_pattern
+    exclude_patterns: ["-E-"]  # Add specific patterns to exclude here
+
+preprocessing:
+  code_preprocessing:
+    remove_prefix: "NA_"
+    convert_kle_format: true
+
+  spatial_deduplication:
+    enabled: true
+    strategy: "keep_first_occurrence"
+    sort_by: ["quality"]  # Sort by quality to keep highest quality first
+    ascending: false
+
+  fix_geometries: true  # Fix invalid geometries using make_valid()
+  validate_nin_codes: true  # Validate and fix NiN codes against hierarchy (adds NA- prefix if missing)

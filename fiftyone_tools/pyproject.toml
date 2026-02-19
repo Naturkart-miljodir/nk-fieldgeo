@@ -1,0 +1,50 @@
+[project]
+name = "fiftyone-tools"
+version = "0.1.0"
+description = "Tools to prepare and visualize geospatial data using FiftyOne"
+readme = "README.md"
+authors = [
+    {name = "Nils C. Prieur", email = "nils.prieur@fieldgeo.no"}
+]
+requires-python = ">=3.12"
+dependencies = [
+    "albumentations>=2.0.8",
+    "click>=8.3.1",
+    "datasets>=4.5.0",
+    "fiftyone>=1.11.1",
+    "geopandas>=1.1.1",
+    "huggingface>=0.0.1",
+    "huggingface-hub>=1.3.2",
+    "ipywidgets>=8.1.8",
+    "labelbox>=7.3.0",
+    "loguru>=0.7.0",
+    "modal-python>=0.4.2.1",
+    "numpy>=1.24.0", # Direct usage in multiple modules
+    "opencv-python-headless>=4.11.0.86",
+    "pandas>=2.0.0", # Direct usage in mapping, extraction, export
+    "pycocotools>=2.0.10",
+    "pyyaml>=6.0", # For yaml import in config.py
+    "rasterio>=1.4.3",
+    "scikit-learn>=1.7.2",
+    "scipy>=1.10.0", # For ndimage in extraction.py
+    "shapely>=2.1.2",
+    "torch>=2.9.1",
+    "torchvision>=0.24.1",
+    "tqdm>=4.67.1",
+    "umap-learn>=0.5.9.post2",
+]
+
+[project.scripts]
+fiftyone-tools = "fiftyone_tools.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+]

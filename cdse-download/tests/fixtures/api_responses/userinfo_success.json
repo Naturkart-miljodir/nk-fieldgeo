@@ -1,0 +1,17 @@
+{
+  "sub": "12345678-abcd-efgh-ijkl-mnopqrstuvwx",
+  "email_verified": true,
+  "name": "Test User",
+  "preferred_username": "test_user",
+  "given_name": "Test",
+  "family_name": "User",
+  "email": "test_user@example.com",
+  "realm_access": {
+    "roles": ["offline_access", "uma_authorization", "default-roles-cdse"]
+  },
+  "resource_access": {
+    "account": {
+      "roles": ["manage-account", "manage-account-links", "view-profile"]
+    }
+  }
+}

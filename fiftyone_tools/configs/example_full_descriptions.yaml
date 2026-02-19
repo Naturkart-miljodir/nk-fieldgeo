@@ -1,0 +1,371 @@
+# =============================================================================================
+# COMPREHENSIVE CONFIGURATION EXAMPLE - ALL COMMANDS AND PARAMETERS
+# =============================================================================================
+#
+# This file documents ALL available commands and their parameters for the FiftyOne Tools pipeline.
+# Each parameter includes a description of its purpose and expected values.
+#
+# IMPORTANT: This file must be kept updated whenever new features are added to the codebase.
+#
+# Pipeline workflow options:
+# 1. Predictions → Extract → Prepare Polygon → Visualize (for model predictions)
+# 2. Prepare Image Classification → Visualize (for unsupervised learning)
+# 3. Extract → Prepare Polygon → Visualize (for existing GeoPackage data)
+#
+# =============================================================================================
+
+# ----------------------------------------------------------------------------------------------
+# COMMAND 1: prepare_predictions_raster - Extract predictions from raster to GeoPackage
+# ----------------------------------------------------------------------------------------------
+prepare_predictions_raster:
+  # Required: Path to prediction raster (GeoTIFF with class predictions)
+  predictions_raster: /path/to/predictions.tif
+
+  # Required: Path to grid file (GeoPackage/Shapefile defining extraction windows)
+  grid: /path/to/grid.gpkg
+
+  # Required: Output path for extracted predictions GeoPackage
+  output: ./experiments/output/predictions.gpkg
+
+  # Optional: CSV file mapping class IDs to class names (columns: class_id, class_name)
+  csv_mapping: /path/to/class_mapping.csv
+
+  # Optional: Target class(es) to extract - can be single string or list
+  # Examples: "Forest" or ["Forest", "Grassland", "Water"]
+  target_classes: ["Class1", "Class2"]
+
+  # Optional: Extraction strategy for ALL predictions (ignores target_classes)
+  # If true, extracts all predictions regardless of class
+  all_predictions: false
+
+  # Optional: Selection strategy within each grid window
+  # Options: "top" (highest confidence), "random" (random sampling)
+  selection_strategy: "top"
+
+  # Optional: Maximum predictions per grid window (default: 10)
+  max_per_window: 10
+
+  # Optional: Area filtering in square meters
+  min_area: 50.0      # Minimum polygon area to keep
+  max_area: 20000.0   # Maximum polygon area to keep
+
+  # Optional: Processing window size for raster reading (pixels)
+  window_size: 2048
+
+  # Optional: Overlap between processing windows (pixels)
+  overlap: 512
+
+  # Optional: Probability aggregation method for multiclass predictions
+  # Options: "mean", "median", "max"
+  prob_aggregation: "median"
+
+  # Optional: Number of parallel workers for processing (default: 8)
+  n_workers: 16
+
+  # Optional: Random seed for reproducibility when using random selection
+  seed: 42
+
+  # Optional: Geographic sampling configuration for random grid selection
+  geographic_sampling:
+    enabled: true                # Enable geographic sampling
+    target_n_polygons: 1000      # Stop after collecting this many predictions
+    seed: 42                     # Random seed for grid selection
+
+# ----------------------------------------------------------------------------------------------
+# COMMAND 2: extract - Enrich GeoPackage with metadata from various sources
+# ----------------------------------------------------------------------------------------------
+extract:
+  # Required: Input GeoPackage with polygons
+  input: ./experiments/output/predictions.gpkg
+
+  # Required: Output path for enriched GeoPackage
+  output: ./experiments/output/predictions_enriched.gpkg
+
+  # Optional: Digital Terrain Model for elevation and slope extraction
+  dtm: /path/to/dtm.tif
+
+  # Optional: Topographic Wetness Index raster
+  twi: /path/to/twi.tif
+
+  # Optional: Administrative boundaries - municipalities
+  kommuner: /path/to/kommuner.gpkg
+
+  # Optional: Administrative boundaries - counties
+  fylker: /path/to/fylker.gpkg
+
+  # Optional: Bioclimatic zones shapefile
+  bioklimatiske_soner: /path/to/bioclimatic_zones.shp
+
+  # Optional: Bioclimatic sections shapefile
+  bioklimatiske_seksjoner: /path/to/bioclimatic_sections.shp
+
+  # Optional: Combined bioclimatic zones and sections GeoPackage
+  # Extracts "bioclim_zone" column and saves as "bioklimatisk_sone_seksjon" field
+  bioklimatiske_soner_seksjoner: /path/to/bioclimatic_combinations.gpkg
+
+  # Optional: RGB imagery mosaic metadata (for source tracking)
+  rgb_mosaic: /path/to/rgb_mosaic_footprint.gpkg
+
+  # Optional: DTM mosaic metadata (for source tracking)
+  dtm_mosaic: /path/to/dtm_mosaic_footprint.gpkg
+
+# ----------------------------------------------------------------------------------------------
+# COMMAND 3: prepare_polygon - Create FiftyOne dataset from enriched GeoPackage
+# ----------------------------------------------------------------------------------------------
+prepare_polygon:
+  # Required: RGB imagery source (GeoTIFF mosaic)
+  rgb: /path/to/rgb_mosaic.tif
+
+  # Required: AlphaEarth embeddings raster (64-band GeoTIFF)
+  ae: /path/to/alphaearth.tif
+
+  # Required: Input enriched GeoPackage with polygons
+  labels: ./experiments/output/predictions_enriched.gpkg
+
+  # Required: Output directory for FiftyOne dataset
+  output: ./experiments/output/dataset
+
+  # Optional: Padding around polygon in meters (default: 100.0)
+  padding: 100.0
+
+  # Optional: Clipping mode for image tiles
+  # Options: "polygon" (exact polygon bounds), "square" (square bbox), "buffer" (polygon with buffer)
+  clip_mode: "buffer"
+
+  # Optional: Name of data subdirectory (default: "data")
+  data_dir_name: "data"
+
+  # Optional: Name of labels subdirectory (default: "labels")
+  labels_dir_name: "labels"
+
+  # Optional: Maximum number of samples to process
+  max_samples: 1000
+
+  # Optional: Column name containing class labels (default: "nin_name")
+  label_col: "class_1"
+
+  # Optional: Random seed for sample selection when using max_samples (default: 42)
+  seed: 42
+
+  # Optional: Whether to save RGB patches as GeoTIFF in addition to PNG (default: false)
+  save_geotiff: false
+
+  # Optional: Embedding levels to compute (types of embeddings to extract)
+  # Options: ["segmentations"] (polygon mask), ["detections"] (bounding box), ["sample"] (full image)
+  # Can specify multiple: ["segmentations", "detections", "sample"]
+  embedding_levels: ["segmentations", "detections"]
+
+  # Optional: Embedding aggregation methods for AlphaEarth
+  # Available: "mean", "median", "max", "min", "percentile_X" (X = 0-100)
+  aggregation_methods: ["median", "mean", "max"]
+
+  # Optional: Column filtering (use EITHER include_columns OR exclude_columns, not both)
+  # Option 1: Whitelist approach - specify exactly which columns to keep
+  include_columns: ["class_1", "confidence_1", "area_m2", "elevation_mean"]
+
+  # Option 2: Blacklist approach - keep all columns except these
+  # exclude_columns: ["temp_field", "debug_info"]
+
+# ----------------------------------------------------------------------------------------------
+# COMMAND 4: prepare_image_classification - Generate fixed-size tiles for classification
+# ----------------------------------------------------------------------------------------------
+prepare_image_classification:
+  # Required: RGB imagery source (GeoTIFF mosaic)
+  rgb: /path/to/rgb_mosaic.tif
+
+  # Required: AlphaEarth embeddings raster
+  ae: /path/to/alphaearth.tif
+
+  # Required: Output directory for tiles
+  output: ./experiments/tiles
+
+  # Optional: Tile size in pixels (creates square tiles)
+  # Common sizes: 512, 1024, 2048, 4096
+  tile_size: 512
+
+  # Optional: Area of Interest for tile extraction (GeoPackage/Shapefile)
+  aoi: /path/to/aoi.gpkg
+
+  # Optional: Maximum number of tiles to generate
+  max_samples: 1000
+
+  # Optional: Sampling strategy
+  # Options: "random" (random locations), "grid" (regular grid)
+  sampling_strategy: "random"
+
+  # Optional: Random seed for reproducible sampling
+  seed: 42
+
+  # Optional: Number of parallel workers
+  n_workers: 4
+
+  # Optional: Digital Terrain Model for elevation/slope/hillshade extraction
+  dtm: /path/to/dtm.tif
+
+  # Optional: TWI raster for hydrological features
+  twi: /path/to/twi.tif
+
+  # Optional: Vector data sources for metadata extraction
+  kommuner: /path/to/kommuner.gpkg
+  fylker: /path/to/fylker.gpkg
+  bioklimatiske_soner: /path/to/zones.shp
+  bioklimatiske_seksjoner: /path/to/sections.shp
+  bioklimatiske_soner_seksjoner: /path/to/combinations.gpkg
+  rgb_mosaic: /path/to/rgb_footprint.gpkg
+  dtm_mosaic: /path/to/dtm_footprint.gpkg
+
+  # Optional: Statistics to compute from rasters
+  # Options: "mean", "median", "min", "max", "std"
+  raster_stats: ["mean", "median", "min", "max"]
+
+  # Optional: Embedding aggregation methods
+  aggregation_methods: ["median", "mean", "max", "percentile_10", "percentile_90"]
+
+# ----------------------------------------------------------------------------------------------
+# COMMAND 5: visualize - Load dataset into FiftyOne for visualization
+# ----------------------------------------------------------------------------------------------
+visualize:
+  # Required: Path to dataset directory created by prepare_polygon or prepare_image_classification
+  data_dir: ./experiments/output
+
+  # Required: Name for the FiftyOne dataset (must be unique)
+  dataset_name: "my_dataset"
+
+  # Optional: Dataset type
+  # Options: "COCODetectionDataset" (default), "FiftyOneImageClassificationDataset"
+  dataset_type: "COCODetectionDataset"
+
+  # Optional: Label types to import (for COCO datasets)
+  # Options: ["detections"], ["segmentations"], or ["detections", "segmentations"]
+  label_types: ["detections", "segmentations"]
+
+  # Optional: Base name for label fields in FiftyOne
+  label_field: "categories"
+
+  # Optional: Whether to compute brain visualizations (UMAP, similarity)
+  compute_viz: true
+
+  # Optional: Whether to overwrite existing dataset
+  overwrite: false
+
+  # Optional: Whether to persist dataset to disk
+  persistent: true
+
+  # Optional: Maximum samples to load (for testing)
+  max_samples: null
+
+  # Optional: Opacity for mask visualization (0.0-1.0)
+  opacity: 0.5
+
+  # Optional: Whether to randomize sample order
+  randomize: false
+
+# ----------------------------------------------------------------------------------------------
+# FIELD CONFIGURATION - Control which fields are imported and displayed
+# ----------------------------------------------------------------------------------------------
+fields:
+  # Sample-level fields to import from COCO image metadata
+  # These appear in the main samples view
+  sample_fields:
+    - acquisition_date
+    - sensor_type
+    - file_name
+    - custom_metadata_field
+
+  # Annotation-level fields to keep (embeddings are always preserved)
+  # These appear on individual detections/segmentations
+  annotation_fields:
+    - geom_id          # Unique geometry identifier
+    - class_id         # Numeric class ID
+    - class_1          # Primary predicted class name
+    - class_2          # Second predicted class (predictions only)
+    - class_3          # Third predicted class (predictions only)
+    - confidence_1     # Primary class confidence (0-1)
+    - confidence_2     # Second class confidence
+    - confidence_3     # Third class confidence
+    - uncertainty_entropy
+    - uncertainty_score
+    - uncertainty_category
+    - area_m2
+    - longitude
+    - latitude
+    - elevation_mean
+    - slope_mean
+    - kommune
+    - fylke
+    - bioklimatisk_sone_seksjon
+
+  # Fields to promote from annotations to sample level
+  # Useful for single-annotation images to enable filtering
+  promote_annotations_to_sample_fields:
+    - class_1
+    - confidence_1
+    - uncertainty_score
+    - elevation_mean
+    - kommune
+
+# ----------------------------------------------------------------------------------------------
+# METADATA CONFIGURATION - Filter data before processing
+# ----------------------------------------------------------------------------------------------
+metadata:
+  # Filter by confidence threshold (0-1 range)
+  confidence_threshold: 0.7
+
+  # Filter by uncertainty
+  max_uncertainty: 0.3
+
+  # Filter by area
+  min_area: 100.0
+  max_area: 10000.0
+
+  # Filter by specific classes (include only these)
+  include_classes: ["Forest", "Water", "Grassland"]
+
+  # Filter by specific classes (exclude these)
+  exclude_classes: ["Unknown", "NoData"]
+
+# ----------------------------------------------------------------------------------------------
+# PIPELINE CONFIGURATION - Run complete pipeline with single command
+# ----------------------------------------------------------------------------------------------
+# Use the pipeline command to run multiple steps automatically:
+#
+# Example: fiftyone-tools pipeline --config config.yaml
+#
+# The pipeline will execute commands in order based on what's defined in the config:
+# 1. prepare_predictions_raster (if defined)
+# 2. extract (if defined)
+# 3. prepare_polygon OR prepare_image_classification (if defined)
+# 4. visualize (if defined)
+#
+# Each command will only run if its configuration section exists in the file.
+
+# =============================================================================================
+# NOTES AND BEST PRACTICES
+# =============================================================================================
+#
+# 1. EMBEDDINGS:
+#    - AlphaEarth embeddings are 64-dimensional vectors from the foundation model
+#    - Pre-computed during prepare_polygon for faster visualization
+#    - Multiple aggregation methods can be computed simultaneously
+#
+# 2. FIELD NAMING CONVENTIONS (as of January 2026):
+#    - class_1, class_2, class_3 (instead of class_name, top2_class, top3_class)
+#    - confidence_1, confidence_2, confidence_3 (instead of confidence_max, etc.)
+#    - geom_id (unique identifier for each geometry)
+#
+# 3. PERFORMANCE TIPS:
+#    - Use max_samples for testing before processing full datasets
+#    - Higher n_workers improves processing speed but uses more memory
+#    - Pre-computed embeddings load 30-50x faster than computing on-the-fly
+#
+# 4. COORDINATE SYSTEMS:
+#    - Default CRS is EPSG:25833 (UTM Zone 33N)
+#    - All vector data is automatically reprojected if needed
+#    - Rasters should be in the same CRS for best performance
+#
+# 5. VISUALIZATION:
+#    - Use compute_viz=true to generate UMAP and similarity indices
+#    - Set overwrite=false to preserve existing brain runs and tags
+#    - Use the FiftyOne app to explore embeddings and tag samples
+#
+# =============================================================================================

@@ -1,0 +1,43 @@
+# Configuration for AR5 Water Labels dataset
+# Water systems (NA-F hovedtypegruppe) from AR5 mapping
+
+dataset_name: water_polygons
+description: AR5 water labels (2D mapping - limniske vannmassesystemer)
+spatial_type: polygon
+nin_version: NiN3.0
+
+# Dataset paths and output settings
+raw_dataset_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Data/nin3_labels/AR5/2D_20250624_water_labels_selection_cleaned.gpkg
+processed_save_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/sallir/fjell/water_polygons_20250928.gpkg
+
+# Column mappings (source column -> target column)
+column_mappings:
+  geometry: geometry
+  id: polygon_id
+  hovedtypegruppe_kode: nin_code  # Use hovedtypegruppe (NA-F) since specific water type is unknown
+  dato: survey_date
+  usikkerhet: nin_uncertainty
+  kartlegger: dataset_id
+
+# Quality filters
+quality_filters:
+  - name: remove_no_nin_code
+    description: Remove entries without NiN hovedtypegruppe code
+    condition: hovedtypegruppe_kode.notna()
+
+  - name: remove_empty_geometries
+    description: Remove entries with empty geometries
+    method: drop_duplicates
+    subset:
+      - geometry
+
+# Preprocessing
+preprocessing:
+  fix_geometries: true  # Fix invalid geometries using make_valid()
+  validate_nin_codes: true  # Validate NiN codes (should already be NA-F)
+
+# Special handling notes:
+# - This dataset uses NA-F (Limniske vannmassesystemer / Water systems)
+#   which is a hovedtypegruppe, not a specific hovedtype
+# - NA-F is already handled as a special case in the validation and merging code
+# - All features map to NA-F because specific water type classification is not available

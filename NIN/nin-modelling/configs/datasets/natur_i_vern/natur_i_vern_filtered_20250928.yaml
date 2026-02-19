@@ -1,0 +1,61 @@
+dataset_name: "natur_i_vern"
+description: "Nature in protected areas - polygon data with NiN 2.3 classifications"
+spatial_type: "polygon"
+nin_version: "NiN2.3"
+
+# Dataset paths and output settings
+raw_dataset_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/raw/natur_i_verneomraader/natur_i_verneomraader_fixgeom_20250928.gpkg"
+processed_save_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/natur_i_verneomraader/natur_i_vern_filtered_20250928.gpkg"
+
+column_mappings:
+  OBJECTID: polygon_id
+  Kartleggingsenhetkode: nin_code
+  Andel: nin_coverage
+  Usikkerhet: nin_uncertainty
+  Kartlagtdato: survey_date
+  geometry: geometry
+
+quality_filters:
+  - name: exclude_limnic_freshwater
+    description: "Remove limnic/freshwater systems (L, F, M, H types)"
+    method: exclude_hovedtypegruppe
+    exclude_values: ["L", "F", "M", "H"]
+
+  - name: exclude_high_uncertainty
+    description: "Remove high uncertainty records (keep only records with uncertainty != 1.0)"
+    condition: "Usikkerhet != 1.0"
+
+  - name: remove_no_nin_code
+    description: "Remove entries without NiN classification"
+    condition: "Kartleggingsenhetkode.notna()"
+
+  - name: coverage_threshold
+    description: "Remove low coverage entries (keep only Andel >= 5, scale 0-10)"
+    condition: "Andel >= 5"
+
+  - name: remove_duplicates
+    description: "Remove duplicate object IDs, keep first occurrence"
+    method: drop_duplicates
+    subset: [polygon_id]
+
+  - name: remove_na_after_conversion
+    description: "Remove entries with null NiN codes after version conversion"
+    condition: "nin_code.notna()"
+
+  - name: remove_multi_class
+    description: "Remove entries with multi-class assignments (containing |)"
+    method: remove_multi_class
+
+preprocessing:
+  code_preprocessing:
+    remove_prefix: "NA_"
+    convert_kle_format: true
+
+  spatial_deduplication:
+    enabled: true
+    strategy: "keep_first_occurrence"
+    sort_by: ["nin_coverage"]  # Sort by coverage (Andel) descending to keep highest coverage
+    ascending: false
+  
+  fix_geometries: true  # Fix invalid geometries using make_valid()
+  validate_nin_codes: true  # Validate and fix NiN codes against hierarchy (adds NA- prefix if missing)

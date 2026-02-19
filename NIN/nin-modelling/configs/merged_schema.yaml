@@ -1,0 +1,118 @@
+# Target schema for merged NiN datasets
+# This defines the standardized column structure for the final merged product
+
+output_schema:
+  dataset_id:
+    type: "string"
+    description: "Source dataset identifier"
+    required: true
+
+  polygon_id:
+    type: "string"
+    description: "Unique identifier across all datasets (prefixed with dataset_id)"
+    required: true
+
+  nin_code:
+    type: "string"
+    description: "NiN classification code"
+    required: true
+
+  nin_coverage:
+    type: "float"
+    description: "Fractional cover/percentage of the NiN type within the polygon (0-100)"
+    required: false
+
+  nin_uncertainty:
+    type: "float"
+    description: "Uncertainty estimate for the classification (dataset-specific units)"
+    required: false
+
+  quality:
+    type: "string"
+    description: "Quality assessment of the observation (dataset-specific categories)"
+    required: false
+
+  survey_date:
+    type: "datetime"
+    description: "Date when the survey was conducted"
+    required: false
+
+  geometry:
+    type: "geometry"
+    description: "Spatial geometry (polygons)"
+    required: true
+    crs: "EPSG:25833"  # UTM Zone 33N for Norway
+
+# NiN standardization settings
+nin_standardization:
+  target_version: "NiN3.0"
+  use_conversion_tables: true
+  conversion_config_dir: "configs/nin_version_conversion"
+
+# Coordinate reference system settings
+crs:
+  input_crs: "EPSG:25833"  # Assume UTM 33N if not specified
+  output_crs: "EPSG:25833"  # Keep in UTM 33N
+
+# =============================================================================
+# DATASET CONFIGURATION OPTIONS REFERENCE
+# =============================================================================
+# This section documents all available options for individual dataset configs.
+# See configs/datasets/ for example configurations.
+
+# -----------------------------------------------------------------------------
+# PREPROCESSING OPTIONS (applied before column mapping)
+# -----------------------------------------------------------------------------
+# preprocessing:
+#   fix_geometries: true/false
+#     Fix invalid geometries using Shapely's make_valid()
+#
+#   validate_nin_codes: true/false
+#     Validate and fix NiN codes against hierarchy (adds NA- prefix if missing)
+#
+#   point_to_polygon:
+#     buffer_radius: 8.92  # Buffer radius in meters for point-to-polygon conversion
+#
+#   spatial_deduplication:
+#     enabled: true/false          # Must be true to apply
+#     strategy: "single_class_only"  # Keep only single-class geometries
+#              | "keep_first_occurrence"  # Keep first based on sort_by order
+#     sort_by: ["column_name"]     # Columns to sort by (for keep_first_occurrence)
+#     ascending: true/false        # Sort order
+#
+#   code_preprocessing:
+#     remove_prefix: "NIN-"        # Remove prefix from NiN codes before processing
+#     convert_kle_format: true     # Convert KLE codes (e.g., T4-B-1) to grunntyper
+
+# -----------------------------------------------------------------------------
+# QUALITY FILTERS (applied before column mapping)
+# -----------------------------------------------------------------------------
+# quality_filters:
+#   - name: "filter_name"
+#     description: "Human-readable description"
+#
+#     # Option 1: Condition-based filter (pandas query syntax)
+#     condition: "column_name.notna()"       # Keep non-null values
+#              | "column_name >= 50"         # Keep values >= threshold
+#              | "column_name != 3"          # Exclude specific value
+#              | "column_name != 'value'"    # Exclude specific string
+#
+#     # Option 2: Method-based filter
+#     method: "drop_duplicates"
+#       subset: ["polygon_id"]               # Columns to check for duplicates
+#
+#     method: "remove_multi_class"           # Remove entries with '|' in nin_code
+#
+#     method: "exclude_hovedtypegruppe"
+#       exclude_values: ["L", "M"]           # Exclude these Hovedtypegruppe values
+#
+#     method: "exclude_kartleggingsenhet_pattern"
+#       exclude_patterns: ["I1", "I2"]       # Exclude codes containing these patterns
+
+# -----------------------------------------------------------------------------
+# POSTPROCESSING OPTIONS (applied after all other processing)
+# -----------------------------------------------------------------------------
+# postprocessing:
+#   merge_classes:
+#     - ["NA-TE05", "NA-VE01"]    # Merge these classes into "NA-TE05|NA-VE01"
+#     - ["NA-L4", "NA-L5"]        # Each list is a separate merge group

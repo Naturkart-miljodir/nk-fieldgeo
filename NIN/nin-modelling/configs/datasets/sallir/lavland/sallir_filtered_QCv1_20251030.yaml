@@ -1,0 +1,42 @@
+dataset_name: "sallir_lavland_field"
+description: "SALLIR reference field data dump lavland project as per 2025-10-09"
+spatial_type: "polygon"
+nin_version: "NiN3.0"
+
+# Dataset paths and output settings
+raw_dataset_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/raw/sallir/lavland/lav_referansedata_kvalitetssikret_v1_20251023.gpkg"
+processed_save_path: "/mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/sallir/sallir_filtered_QCv1_20251030.gpkg"
+
+column_mappings:
+  segment_id: polygon_id
+  hovedtype: nin_code
+  geometry: geometry
+
+quality_filters:
+  - name: remove_no_nin_code
+    description: "Remove entries without NiN classification"
+    condition: "hovedtype.notna()"
+
+  - name: exclude_forkastet
+    description: "Remove records discarded during field mapping (keep only records with status != 3)"
+    condition: "status != 3"
+
+  - name: remove_duplicates
+    description: "Remove duplicate segment IDs, keep first occurrence"
+    method: drop_duplicates
+    subset: [polygon_id]
+
+  - name: remove_na_after_conversion
+    description: "Remove entries with null NiN codes after version conversion"
+    condition: "nin_code.notna()"
+
+  - name: remove_multi_class
+    description: "Remove entries with multi-class assignments (containing |)"
+    method: remove_multi_class
+
+preprocessing:
+  spatial_deduplication:
+    enabled: true
+    strategy: "single_class_only"
+  fix_geometries: true  # Fix invalid geometries using make_valid()
+  validate_nin_codes: true  # Validate and fix NiN codes against hierarchy (adds NA- prefix if missing)

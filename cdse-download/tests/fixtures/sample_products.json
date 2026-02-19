@@ -1,0 +1,184 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "S2A_MSIL2A_20231101T000000_N0509_R000_T32TQM_20231101T000000",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [11.0, 45.0],
+            [12.0, 45.0],
+            [12.0, 46.0],
+            [11.0, 46.0],
+            [11.0, 45.0]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "2023-11-01T00:00:00Z",
+        "platform": "sentinel-2a",
+        "instrument": "msi",
+        "processing_level": "L2A",
+        "product_type": "L2A",
+        "collection": "sentinel-2-l2a",
+        "title": "Sentinel-2 L2A Product - Nov 1, 2023",
+        "description": "Sentinel-2 Level 2A product over northern Italy",
+        "file_size": 1048576000,
+        "checksum": "abc123def456789",
+        "download_url": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(12345678-1234-5678-9abc-123456789012)/$value"
+      },
+      "assets": {
+        "data": {
+          "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(12345678-1234-5678-9abc-123456789012)/$value",
+          "title": "Product Data",
+          "media_type": "application/zip",
+          "file_size": 1048576000,
+          "checksum": "abc123def456789",
+          "roles": ["data"]
+        },
+        "thumbnail": {
+          "href": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products(12345678-1234-5678-9abc-123456789012)/Products('Quicklook')/$value",
+          "title": "Thumbnail",
+          "media_type": "image/jpeg",
+          "file_size": 32768,
+          "roles": ["thumbnail", "overview"]
+        },
+        "metadata": {
+          "href": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products(12345678-1234-5678-9abc-123456789012)/Attributes",
+          "title": "Product Metadata",
+          "media_type": "application/json",
+          "roles": ["metadata"]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "S2B_MSIL2A_20231102T000000_N0509_R000_T32TQM_20231102T000000",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [11.0, 45.0],
+            [12.0, 45.0],
+            [12.0, 46.0],
+            [11.0, 46.0],
+            [11.0, 45.0]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "2023-11-02T00:00:00Z",
+        "platform": "sentinel-2b",
+        "instrument": "msi",
+        "processing_level": "L2A",
+        "product_type": "L2A",
+        "collection": "sentinel-2-l2a",
+        "title": "Sentinel-2 L2A Product - Nov 2, 2023",
+        "description": "Sentinel-2 Level 2A product over northern Italy",
+        "file_size": 1073741824,
+        "checksum": "def456ghi789012",
+        "download_url": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(87654321-4321-8765-cba9-876543210987)/$value"
+      },
+      "assets": {
+        "data": {
+          "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(87654321-4321-8765-cba9-876543210987)/$value",
+          "title": "Product Data",
+          "media_type": "application/zip",
+          "file_size": 1073741824,
+          "checksum": "def456ghi789012",
+          "roles": ["data"]
+        },
+        "thumbnail": {
+          "href": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products(87654321-4321-8765-cba9-876543210987)/Products('Quicklook')/$value",
+          "title": "Thumbnail",
+          "media_type": "image/jpeg",
+          "file_size": 28672,
+          "roles": ["thumbnail", "overview"]
+        },
+        "metadata": {
+          "href": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products(87654321-4321-8765-cba9-876543210987)/Attributes",
+          "title": "Product Metadata",
+          "media_type": "application/json",
+          "roles": ["metadata"]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "S1A_IW_GRDH_1SDV_20231101T050000_20231101T050025_050000_060000_1234",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [10.0, 44.0],
+            [13.0, 44.0],
+            [13.0, 47.0],
+            [10.0, 47.0],
+            [10.0, 44.0]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "2023-11-01T05:00:00Z",
+        "platform": "sentinel-1a",
+        "instrument": "sar-c",
+        "processing_level": "L1",
+        "product_type": "GRD",
+        "collection": "sentinel-1-grd",
+        "title": "Sentinel-1 GRD Product - Nov 1, 2023",
+        "description": "Sentinel-1 Ground Range Detected product over northern Italy",
+        "file_size": 2147483648,
+        "checksum": "ghi789jkl012345",
+        "download_url": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(11111111-2222-3333-4444-555555555555)/$value"
+      },
+      "assets": {
+        "data": {
+          "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(11111111-2222-3333-4444-555555555555)/$value",
+          "title": "Product Data",
+          "media_type": "application/zip",
+          "file_size": 2147483648,
+          "checksum": "ghi789jkl012345",
+          "roles": ["data"]
+        },
+        "thumbnail": {
+          "href": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products(11111111-2222-3333-4444-555555555555)/Products('Quicklook')/$value",
+          "title": "Thumbnail",
+          "media_type": "image/jpeg",
+          "file_size": 65536,
+          "roles": ["thumbnail", "overview"]
+        },
+        "metadata": {
+          "href": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products(11111111-2222-3333-4444-555555555555)/Attributes",
+          "title": "Product Metadata",
+          "media_type": "application/json",
+          "roles": ["metadata"]
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-2-l2a/items",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "parent",
+      "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-2-l2a",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-2-l2a",
+      "type": "application/json"
+    }
+  ],
+  "context": {
+    "page": 1,
+    "limit": 10,
+    "matched": 3,
+    "returned": 3
+  }
+}

@@ -1,0 +1,24 @@
+experiments:
+  projectdata_rgb_twi_dtm_ae:
+    group: example_experiment
+    config_file: configs/example_fjell_experiment.yaml
+    results_dir: /mnt/s/Project_data/20045_Lavland_Naturkart/model_experiment_results/example_fjell_experiment
+    splits_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/splits/splits.gpkg
+    description: RGB+TWI+DTM+AlphaEarth on project NiN data
+    build_status: pending
+    train_status: pending
+    test_status: pending
+    test_datasets:
+    - name: ano
+      shapes_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_ano_test_set_onehot_20250928.gpkg
+      aoi_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_ano_test_set_onehot_20250928.gpkg
+      buffer: 100
+    - name: sallir2025_cv-test-aoi
+      shapes_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_project_20250928.gpkg
+      aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/splits/splits_test.gpkg
+    date_run: null
+    git_commit_hash: null
+    num_features: null
+    num_classes: null
+    model_class: null
+    notes: Working example for running an experiment via 'uv run experiments/run_experiments.py --config fjell_experiment_config_example.yaml'

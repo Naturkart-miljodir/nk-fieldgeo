@@ -1,0 +1,77 @@
+experiments:
+  exp001_example:  # Unique experiment ID
+    group: my_group  # Same group values allow simpler plotting/listing of related experiments
+    config_file: configs/example_fjell_experiment.yaml  # Path to geoml config file associated with experiment
+    results_dir: results  # or absolute path like /mnt/s/Project_data/.../results
+    description: "Example experiment description"
+
+    # Optional: Path to spatial splits geopackage for cross-validation
+    # If not provided, splits will be generated automatically
+    splits_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/splits/norway_splits_simplified500.gpkg
+
+    # List of test datasets to evaluate on
+    # Each dataset will have its own segments built and tested
+    test_datasets:
+      - name: ano_test
+        shapes_path: /mnt/s/Project_data/20045_Lavland_Naturkart/nin_data/processed/internal_projects/19097_Fjellkartlegging_NiN/fjell_ano_test_set_onehot_20250928.gpkg
+        # aoi_path is optional - if not provided, shapes_path is used as aoi
+        # aoi_path: /path/to/test_aoi.gpkg
+        # buffer is optional - buffer mask in pixels for small polygons
+        buffer: 100
+
+      - name: external_test
+        shapes_path: /mnt/s/Project_data/some_other_test_set.gpkg
+        aoi_path: /mnt/s/Project_data/some_other_test_aoi.gpkg  # optional
+
+    # Status tracking
+    build_status: pending
+    train_status: pending
+    test_status: pending
+
+    # Metadata (automatically populated when experiment completes)
+    # date_run: '2025-11-04'
+    # git_commit_hash: abc123...
+    # num_features: 42
+    # num_classes: 14
+    # model_class: RandomForestClassifier
+
+# Expected output structure:
+# results/exp001_example/
+#   ├── segments_train_ds.gpkg               # Train segments
+#   ├── segments_test_ano_test.gpkg          # ANO test segments
+#   ├── segments_test_external_test.gpkg     # Additional test segments...
+#   ├── model_eval/
+#   │   ├── 20251104120000_segmentation_model.pkl
+#   │   └── confusion_matrix.csv             # ...and other result outputs
+#   ├── test_results_ano_test/
+#   │   ├── test_predictions.gpkg
+#   │   └── confusion_matrix.csv             # ...and other result outputs
+#   └── test_results_external_test/
+#       ├── test_predictions.gpkg
+#       └── confusion_matrix.csv             # ...and other result outputs
+
+# FOR COPY PASTING:
+experiments:
+  my_experiment:
+    group: example_experiment
+    config_file: configs/example_fjell_experiment.yaml
+    results_dir: results
+    splits_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/splits/splits.gpkg
+    description: RGB+TWI+DTM+AlphaEarth on project NiN data
+    build_status: pending
+    train_status: pending
+    test_status: pending
+    test_datasets:
+    - name: test_set_1
+      shapes_path: /mnt/s/test_set_1.gpkg
+      aoi_path: /mnt/s/test_set_1.gpkg
+      buffer: 100  # optional
+    - name: test_set_2
+      shapes_path: /mnt/s/test_set_2.gpkg
+      aoi_path: /mnt/s/test_set_2.gpkg
+    date_run: null
+    git_commit_hash: null
+    num_features: null
+    num_classes: null
+    model_class: null
+    notes: My notes

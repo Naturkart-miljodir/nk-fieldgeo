@@ -1,0 +1,16 @@
+visualize:
+  data_dir: /home/nils/fiftyone/fieldgeo/stockholm/
+  dataset_name: mobile_mapping_stockholm
+  compute_viz: true
+  opacity: 0.5
+  dataset_type: COCODetectionDataset  
+  label_field: "categories"
+  label_types: ["detections", "segmentations"]  # For COCODetectionDataset only
+  overwrite: false
+  persistent: true
+  max_samples: null
+
+fields:
+  # Sample-level fields to import from COCO image metadata
+  sample_fields: 
+    - date_captured

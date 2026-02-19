@@ -1,0 +1,30 @@
+pred_dataset:
+  class_path: geoml.datasets.CompositeDataset
+  init_args:
+    pattern: pred_ds & infra_ds
+    datasets:
+      pred_ds:
+        class_path: geoml.datasets.RasterDataset
+        init_args:
+          raster_path: /mnt/g/08_RSA_Proc/Project_data/19097_Fjellkartlegging_NiN/predictions/20251020142344/20251020142344_fjell_simple_preds_filled.tif
+          #raster_path: /mnt/g/08_RSA_Proc/Project_data/19097_Fjellkartlegging_NiN/predictions/20251020142344/20251020142344_dovre_preds.tif
+          name: pred
+          bbox_coverage: true
+      infra_ds:
+        class_path: geoml.datasets.RasterDataset
+        init_args:
+          raster_path: /mnt/s/External_data/MD/Grunnkart/rasters/25833_arealregnskap_Norway_water_and_infrastructures_1m.vrt
+          name: infra
+          bbox_coverage: true
+pred_sampler:
+  class_path: geoml.samplers.GridSampler
+  init_args:
+    shape: [2048, 2048]
+    stride: [2048, 2048]
+    aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/Planlegging/AOI/fjell_simple.gpkg
+    export_windows: data/pred_windows.gpkg
+dataloader_kwargs:
+  batch_size: 4
+  num_workers: 8
+  #prefetch_factor: 2
+  persistent_workers: false

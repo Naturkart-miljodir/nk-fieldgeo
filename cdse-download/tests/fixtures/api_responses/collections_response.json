@@ -1,0 +1,237 @@
+{
+  "collections": [
+    {
+      "id": "sentinel-2-l2a",
+      "title": "Sentinel-2 Level 2A",
+      "description": "Sentinel-2 Level 2A products provide bottom-of-atmosphere reflectance images. These products are systematically generated from Level 1C products.",
+      "keywords": [
+        "sentinel-2",
+        "msi",
+        "l2a",
+        "optical",
+        "surface-reflectance"
+      ],
+      "license": "proprietary",
+      "providers": [
+        {
+          "name": "ESA",
+          "description": "European Space Agency",
+          "roles": ["producer", "processor"],
+          "url": "https://sentinel.esa.int/"
+        },
+        {
+          "name": "Copernicus Data Space Ecosystem",
+          "description": "Copernicus Data Space Ecosystem",
+          "roles": ["host"],
+          "url": "https://dataspace.copernicus.eu/"
+        }
+      ],
+      "extent": {
+        "spatial": {
+          "bbox": [[-180, -90, 180, 90]]
+        },
+        "temporal": {
+          "interval": [["2015-06-23T00:00:00Z", null]]
+        }
+      },
+      "item_assets": {
+        "data": {
+          "type": "application/zip",
+          "title": "Product Data",
+          "description": "Sentinel-2 Level 2A product data",
+          "roles": ["data"]
+        },
+        "thumbnail": {
+          "type": "image/jpeg",
+          "title": "Thumbnail",
+          "description": "Preview image",
+          "roles": ["thumbnail", "overview"]
+        }
+      },
+      "summaries": {
+        "platform": ["sentinel-2a", "sentinel-2b"],
+        "instrument": ["msi"],
+        "processing:level": ["L2A"],
+        "product_type": ["L2A"]
+      },
+      "links": [
+        {
+          "rel": "self",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-2-l2a",
+          "type": "application/json"
+        },
+        {
+          "rel": "parent",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac",
+          "type": "application/json"
+        },
+        {
+          "rel": "root",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac",
+          "type": "application/json"
+        },
+        {
+          "rel": "items",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-2-l2a/items",
+          "type": "application/geo+json"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-1-grd",
+      "title": "Sentinel-1 GRD",
+      "description": "Sentinel-1 Ground Range Detected (GRD) products consist of focused SAR data that has been detected, multi-looked and projected to ground range using an Earth ellipsoid model.",
+      "keywords": ["sentinel-1", "sar", "grd", "radar", "backscatter"],
+      "license": "proprietary",
+      "providers": [
+        {
+          "name": "ESA",
+          "description": "European Space Agency",
+          "roles": ["producer", "processor"],
+          "url": "https://sentinel.esa.int/"
+        },
+        {
+          "name": "Copernicus Data Space Ecosystem",
+          "description": "Copernicus Data Space Ecosystem",
+          "roles": ["host"],
+          "url": "https://dataspace.copernicus.eu/"
+        }
+      ],
+      "extent": {
+        "spatial": {
+          "bbox": [[-180, -90, 180, 90]]
+        },
+        "temporal": {
+          "interval": [["2014-04-03T00:00:00Z", null]]
+        }
+      },
+      "item_assets": {
+        "data": {
+          "type": "application/zip",
+          "title": "Product Data",
+          "description": "Sentinel-1 GRD product data",
+          "roles": ["data"]
+        },
+        "thumbnail": {
+          "type": "image/jpeg",
+          "title": "Thumbnail",
+          "description": "Preview image",
+          "roles": ["thumbnail", "overview"]
+        }
+      },
+      "summaries": {
+        "platform": ["sentinel-1a", "sentinel-1b"],
+        "instrument": ["sar-c"],
+        "processing:level": ["L1"],
+        "product_type": ["GRD"],
+        "sar:instrument_mode": ["IW", "EW", "SM"],
+        "sar:product_type": ["GRD"]
+      },
+      "links": [
+        {
+          "rel": "self",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-1-grd",
+          "type": "application/json"
+        },
+        {
+          "rel": "parent",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac",
+          "type": "application/json"
+        },
+        {
+          "rel": "root",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac",
+          "type": "application/json"
+        },
+        {
+          "rel": "items",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-1-grd/items",
+          "type": "application/geo+json"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-3-olci-l2-lfr",
+      "title": "Sentinel-3 OLCI L2 LFR",
+      "description": "Sentinel-3 OLCI Level 2 Land Full Resolution products provide geophysical measurements over land surfaces.",
+      "keywords": ["sentinel-3", "olci", "l2", "optical", "land"],
+      "license": "proprietary",
+      "providers": [
+        {
+          "name": "ESA",
+          "description": "European Space Agency",
+          "roles": ["producer", "processor"],
+          "url": "https://sentinel.esa.int/"
+        },
+        {
+          "name": "Copernicus Data Space Ecosystem",
+          "description": "Copernicus Data Space Ecosystem",
+          "roles": ["host"],
+          "url": "https://dataspace.copernicus.eu/"
+        }
+      ],
+      "extent": {
+        "spatial": {
+          "bbox": [[-180, -90, 180, 90]]
+        },
+        "temporal": {
+          "interval": [["2016-02-16T00:00:00Z", null]]
+        }
+      },
+      "item_assets": {
+        "data": {
+          "type": "application/zip",
+          "title": "Product Data",
+          "description": "Sentinel-3 OLCI L2 LFR product data",
+          "roles": ["data"]
+        },
+        "thumbnail": {
+          "type": "image/jpeg",
+          "title": "Thumbnail",
+          "description": "Preview image",
+          "roles": ["thumbnail", "overview"]
+        }
+      },
+      "summaries": {
+        "platform": ["sentinel-3a", "sentinel-3b"],
+        "instrument": ["olci"],
+        "processing:level": ["L2"],
+        "product_type": ["OL_2_LFR___"]
+      },
+      "links": [
+        {
+          "rel": "self",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-3-olci-l2-lfr",
+          "type": "application/json"
+        },
+        {
+          "rel": "parent",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac",
+          "type": "application/json"
+        },
+        {
+          "rel": "root",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac",
+          "type": "application/json"
+        },
+        {
+          "rel": "items",
+          "href": "https://catalogue.dataspace.copernicus.eu/stac/collections/sentinel-3-olci-l2-lfr/items",
+          "type": "application/geo+json"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://catalogue.dataspace.copernicus.eu/stac/collections",
+      "type": "application/json"
+    },
+    {
+      "rel": "root",
+      "href": "https://catalogue.dataspace.copernicus.eu/stac",
+      "type": "application/json"
+    }
+  ]
+}

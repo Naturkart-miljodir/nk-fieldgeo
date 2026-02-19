@@ -1,0 +1,30 @@
+pred_dataset:
+  class_path: geoml.datasets.CompositeDataset
+  init_args:
+    pattern: rgb_ds & dtm_ds
+    datasets:
+      rgb_ds: &rgb_ds
+        class_path: geoml.datasets.RasterDataset
+        init_args:
+          raster_path: /mnt/work/datasets/norway_ortho_1m/norway_ortho_1m_25833.tif
+          name: rgb
+          bbox_coverage: true
+      dtm_ds: &dtm_ds
+        class_path: geoml.datasets.RasterDataset
+        init_args:
+          raster_path: /mnt/work/datasets/norway_dtm_1m/Norway_DTM_1m_2023_25833.tif
+          name: dtm
+          bbox_coverage: true
+pred_sampler:
+  class_path: geoml.samplers.GridSampler
+  init_args:
+    shape: [1152, 1152]
+    stride: [1024, 1024]
+    #aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/geonorge/dovre.gpkg
+    aoi_path: /mnt/s/Projects/19097_Fjellkartlegging_NiN/temp/dovre_small.gpkg
+    export_windows: data/windows.gpkg
+dataloader_kwargs:
+  batch_size: 8
+  num_workers: 16
+  prefetch_factor: 2
+  persistent_workers: false

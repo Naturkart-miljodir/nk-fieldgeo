@@ -1,0 +1,197 @@
+# Example: Random Tiles Sampling for Quick Testing (Updated January 2026)
+#
+# This config demonstrates the refactored embedding system:
+# 1. All embeddings (seg_mask, bbox, image) are pre-computed during prepare-polygon
+# 2. Field types are dynamically inferred from COCO JSON (no hard-coded mappings)
+# 3. Visualization loads pre-computed embeddings (30-50x faster than computing on-the-fly)
+#
+# Workflow: prepare_predictions_raster -> extract -> prepare_polygon -> visualize
+# Randomly samples grid tiles across Norway until target number of predictions collected
+
+prepare_predictions_raster:
+  # Input raster file
+  predictions_raster: /mnt/g/08_RSA_Proc/Project_data/19097_Fjellkartlegging_NiN/predictions/20251020142344/20251020142344_fjell_simple_preds_filled.tif
+  # Grid - 10km x 10km grid
+  grid: /mnt/s/External_data/norway_vector/norway_outline_highres_blocks_10km_by_10km.gpkg
+  output: ./experiments/random_tiles_vat_kildesnoleie/predictions_vat_kildesnoleie_3000samples.gpkg
+
+  # Class mapping
+  csv_mapping: /mnt/s/Projects/19097_Fjellkartlegging_NiN/GIS/QGIS styles/ml-mapping-class-id_nin-kode_nin-hovedtyper.csv
+
+  # Target class(es) - can be a single class or list of classes
+  target_classes: ["Våt- og kildesnøleie"]
+
+  # Selection strategy within each window
+  selection_strategy: top  # random = randomly sample from each window
+  max_per_window: 2  # Max 5 predictions per window
+
+  # Geographic sampling configuration
+  geographic_sampling:
+    enabled: true
+    target_n_polygons: 3000  # Stop after collecting 3000 predictions
+    seed: 42  # Random seed for reproducibility
+
+  # Area filtering
+  min_area: 50.0
+  max_area: 20000.0
+
+  # Raster processing
+  window_size: 2048
+  overlap: 512
+
+  # Probability aggregation
+  prob_aggregation: median
+
+  # Parallel processing
+  n_workers: 16
+
+  # Random seed (used if geographic_sampling.seed not specified)
+  seed: 42
+
+# After prepare_predictions_raster, enrich with extract command
+extract:
+  input: ./experiments/random_tiles_vat_kildesnoleie/predictions_vat_kildesnoleie_3000samples.gpkg
+  output: ./experiments/random_tiles_vat_kildesnoleie/predictions_vat_kildesnoleie_3000samples_enriched.gpkg
+  dtm: /mnt/s/External_data/NDH/Norway_DTM_1m_2023_25833.tif
+  twi: /mnt/s/External_data/NDH/derived_features/Norway_TWI_10m_2023_UTM33.tif
+  kommuner: /mnt/s/External_data/norway_vector/norway_kommuner.gpkg
+  fylker: /mnt/s/External_data/norway_vector/norway_fylker2020.gpkg
+  bioklimatiske_soner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/Bioklimatiske_Soner.shp
+  bioklimatiske_seksjoner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/Bioklimatiske_Seksjoner.shp
+  bioklimatiske_soner_seksjoner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/bioclimatic_combinations.gpkg
+  rgb_mosaic: /mnt/s/Projects/18976_Palsmyr_2024-2025/metadata/flybilder_mosaikk/mosaic_coverage_by_project.gpkg
+  dtm_mosaic: /mnt/s/Projects/18976_Palsmyr_2024-2025/metadata/terrengdata_mosaikk/footprints-NDH-1m-DTM.gpkg
+
+# Then prepare tiles with prepare_polygon
+prepare_polygon:
+  rgb: /mnt/g/08_RSA_Proc/External_data/MosaikkOmlopNorge_1m/norway_ortho_1m_25833_v2.tif
+  ae: /mnt/g/08_RSA_Proc/External_data/AlphaEarth/AE-2024.tif
+  labels: ./experiments/random_tiles_vat_kildesnoleie/predictions_vat_kildesnoleie_3000samples_enriched.gpkg
+  output: ./experiments/random_tiles_vat_kildesnoleie/
+  padding: 100.0
+  clip_mode: square
+  label_col: class_1  # Updated to use new field naming (was class_name)
+  seed: 42
+  save_geotiff: false  # Set to true if you want GeoTIFF copies of RGB tiles (for GIS workflows)
+
+  # NEW: Embedding computation during prepare-polygon (pre-computed for faster visualization)
+  # Compute embeddings at different levels
+  embedding_levels: ["segmentations", "detections"]  # Options: segmentations (polygon mask), detections (bounding box), sample (whole tile)
+
+  # Aggregation methods for embeddings (multiple methods can be computed simultaneously)
+  # Note: More methods = larger JSON file but more flexibility during visualization
+  aggregation_methods: ["median", "percentile_75", "max"]  # Options: mean, median, max, min, percentile_XX (e.g., percentile_75)
+  include_columns:
+    - geom_id
+    - class_id
+    - class_1  # The actual/predicted class (was: class_name)
+    - class_2  # 2nd highest probability class (was: top2_class) - PREDICTIONS ONLY
+    - class_3  # 3rd highest probability class (was: top3_class) - PREDICTIONS ONLY
+    - confidence_1  # Confidence of top prediction (was: confidence_max)
+    - confidence_2  # Confidence of 2nd prediction
+    - confidence_3  # Confidence of 3rd prediction
+    - uncertainty_entropy
+    - uncertainty_score
+    - uncertainty_category
+    - longitude
+    - latitude
+    - area_m2
+    - elevation_median
+    - elevation_std
+    - slope_median
+    - slope_std
+    - twi_median
+    - twi_std
+    - kommune
+    - fylke
+    - bioklimatisk_sone
+    - bioklimatisk_seksjon
+    - bioklimatisk_sone_seksjon
+    - rgb_project
+    - rgb_year  # Will be integer
+    - dtm_project
+    - dtm_year  # Will be integer
+# Finally visualize in FiftyOne
+visualize:
+  data_dir: ./experiments/random_tiles_rasmark
+  dataset_name: random_tiles_vat_kildesnoleie_detections_segmentations
+  compute_viz: true
+  opacity: 0.5
+  dataset_type: COCODetectionDataset  # Options: COCODetectionDataset, FiftyOneImageClassificationDataset
+  label_field: "categories"
+  label_types: ["detections", "segmentations"]  # For COCODetectionDataset only
+  overwrite: false
+  persistent: true
+  max_samples: null
+  qml_style: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Delivery/2025_delivery/qgis_style/random-forest-classfier-with-slic-segmentation-model.qml
+
+
+# Field visibility and placement in FiftyOne sidebar
+fields:
+  # Sample-level fields to import from COCO image metadata
+  sample_fields: []  # Empty for now - add custom image-level fields here if needed
+
+  # Annotation-level fields to keep (embeddings always kept automatically)
+  annotation_fields:
+    # Core identifiers (NEW field naming)
+    - geom_id
+    - class_id
+    - class_1  # The actual/predicted class (was: class_name)
+    - class_2  # 2nd highest probability class (was: top2_class) - PREDICTIONS ONLY
+    - class_3  # 3rd highest probability class (was: top3_class) - PREDICTIONS ONLY
+    - confidence_1  # Confidence of top prediction (was: confidence_max)
+    - confidence_2  # Confidence of 2nd prediction
+    - confidence_3  # Confidence of 3rd prediction
+    - uncertainty_entropy
+    - uncertainty_score
+    - uncertainty_category
+    - longitude
+    - latitude
+    - area_m2
+    - elevation_median
+    - elevation_std
+    - slope_median
+    - slope_std
+    - twi_median
+    - twi_std
+    - kommune
+    - fylke
+    - bioklimatisk_sone
+    - bioklimatisk_seksjon
+    - bioklimatisk_sone_seksjon
+    - rgb_project
+    - rgb_year  # Will be integer
+    - dtm_project
+    - dtm_year  # Will be integer
+
+  # Fields to promote from annotation to sample level (for single-annotation images)
+  promote_annotations_to_sample_fields:
+    - geom_id
+    - class_id
+    - class_1  # The actual/predicted class (was: class_name)
+    - class_2  # 2nd highest probability class (was: top2_class) - PREDICTIONS ONLY
+    - class_3  # 3rd highest probability class (was: top3_class) - PREDICTIONS ONLY
+    - confidence_1  # Confidence of top prediction (was: confidence_max)
+    - confidence_2  # Confidence of 2nd prediction
+    - confidence_3  # Confidence of 3rd prediction
+    - uncertainty_entropy
+    - uncertainty_score
+    - uncertainty_category
+    - longitude
+    - latitude
+    - area_m2
+    - elevation_median
+    - elevation_std
+    - slope_median
+    - slope_std
+    - twi_median
+    - twi_std
+    - kommune
+    - fylke
+    - bioklimatisk_sone
+    - bioklimatisk_seksjon
+    - bioklimatisk_sone_seksjon
+    - rgb_project
+    - rgb_year  # Will be integer
+    - dtm_project
+    - dtm_year  # Will be integer

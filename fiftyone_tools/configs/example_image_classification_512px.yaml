@@ -1,0 +1,69 @@
+# Configuration for prepare-image-classification command
+# Using similar inputs as test_random_tiles_sampling_rasmark_v2.yaml
+# Generates 100 fixed-size image tiles for unsupervised/self-supervised learning
+
+prepare_image_classification:
+  # Required inputs - using same sources as prepare_polygon in test_random_tiles_sampling_rasmark_v2
+  rgb: /mnt/ibmnode2/08_RSA_Proc/External_data/MosaikkOmlopNorge_1m/norway_ortho_1m_25833_v2.tif
+  ae: /mnt/ibmnode2/08_RSA_Proc/External_data/AlphaEarth/AE-2024.tif
+  output: ./experiments/image_classification_512px
+
+  # Tile configuration
+  tile_size: 512  # Size in pixels (512x512)
+  aoi: /mnt/s/External_data/norway_vector/moere-og-romsdal.gpkg  # No AOI - sample from entire RGB extent
+  max_samples: 1000  # Generate 100 tiles for testing
+  sampling_strategy: random  # Random sampling across the image
+  seed: 42  # Same seed as in test_random_tiles_sampling_rasmark_v2
+  n_workers: 4  # Number of parallel workers for tile processing
+
+  # Metadata sources (rasters) - same as extract section
+  dtm: /mnt/s/External_data/NDH/Norway_DTM_1m_2023_25833.tif
+  twi: /mnt/s/External_data/NDH/derived_features/Norway_TWI_10m_2023_UTM33.tif
+
+  # Metadata sources (vectors) - same as extract section
+  kommuner: /mnt/s/External_data/norway_vector/norway_kommuner.gpkg
+  fylker: /mnt/s/External_data/norway_vector/norway_fylker2020.gpkg
+  bioklimatiske_soner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/Bioklimatiske_Soner.shp
+  bioklimatiske_seksjoner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/Bioklimatiske_Seksjoner.shp
+  bioklimatiske_soner_seksjoner: /mnt/s/Projects/19097_Fjellkartlegging_NiN/Original/Artsdatabanken/bioclimatic_combinations.gpkg
+  rgb_mosaic: /mnt/s/Projects/18976_Palsmyr_2024-2025/metadata/flybilder_mosaikk/mosaic_coverage_by_project.gpkg
+  dtm_mosaic: /mnt/s/Projects/18976_Palsmyr_2024-2025/metadata/terrengdata_mosaikk/footprints-NDH-1m-DTM.gpkg
+
+  # Statistics to extract from rasters
+  raster_stats: ["median", "min", "max"]  # Comprehensive statistics
+
+  # AlphaEarth embedding aggregation methods - same as prepare_polygon
+  aggregation_methods: ["median", "max", "percentile_75", "percentile_90"]  # Multiple methods for flexibility
+
+# Visualization configuration for FiftyOne
+visualize:
+  data_dir: ./experiments/image_classification_512px
+  dataset_name: image_classification_512px
+  dataset_type: FiftyOneImageClassificationDataset  # Important: Use image classification format
+  compute_viz: true  # Compute UMAP visualization
+  opacity: 0.5
+
+  # Optional: If you have a QML style file for visualization
+  # qml_style: /path/to/style.qml
+
+# Field configuration for FiftyOne
+fields:
+  # Sample-level fields to display (for image classification)
+  sample_fields:
+    - geom_id
+    - elevation_median
+    - eleveation_std
+    - slope_median
+    - slope_std
+    - twi_median
+    - twi_std
+    - kommune
+    - fylke
+    - bioklimatisk_sone
+    - bioklimatisk_seksjon
+    - bioklimatisk_sone_seksjon
+    - rgb_project
+    - dtm_project
+
+  # Note: For FiftyOneImageClassificationDataset, all embeddings and metadata
+  # are stored at the sample level (not annotation level like in COCO)

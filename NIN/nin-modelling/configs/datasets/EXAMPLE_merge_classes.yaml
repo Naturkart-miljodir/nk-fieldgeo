@@ -1,0 +1,53 @@
+# EXAMPLE: Configuration showing how to use the new postprocessing.merge_classes feature
+# This example demonstrates merging ecologically similar or rare classes
+
+dataset_name: example_with_class_merging
+description: Example dataset configuration with class merging
+spatial_type: polygon
+nin_version: NiN3.0
+
+# Dataset paths
+raw_dataset_path: /path/to/your/raw/dataset.gpkg
+processed_save_path: /path/to/processed/dataset.gpkg
+
+# Column mappings
+column_mappings:
+  geometry: geometry
+  polygon_id: polygon_id
+  nin_code_column: nin_code
+
+# Quality filters (optional)
+quality_filters:
+  - name: remove_no_nin_code
+    description: Remove entries without NiN classification
+    condition: nin_code_column.notna()
+
+# Preprocessing (optional)
+preprocessing:
+  fix_geometries: true
+  validate_nin_codes: true
+
+# NEW FEATURE: Postprocessing - merge ecologically similar classes
+# This is applied AFTER all other processing steps
+postprocessing:
+  merge_classes:
+    # Example 1: Merge two alpine/tundra types into one combined class
+    # Result: Both NA-TA01 and NA-TA03 → NA-TA01|NA-TA03
+    - [NA-TA01, NA-TA03]
+
+    # Example 2: Merge three wetland types
+    # Result: All three classes → NA-L4|NA-L5|NA-L6
+    - [NA-L4, NA-L5, NA-L6]
+
+    # Example 3: Cross-hovedtype merging (rare grassland types)
+    # Result: Both classes → NA-TE05|NA-VE01
+    - [NA-TE05, NA-VE01]
+
+# HOW IT WORKS:
+# - Each list represents one merge group
+# - All classes in a group are replaced with a pipe-separated label
+# - Labels are automatically sorted alphabetically for consistency
+# - The merged label is a valid multi-class NiN code
+# - nin_name column is automatically updated to reflect merged classes
+# - Detailed merge statistics are included in the harmonization report
+# - No rows are removed; only nin_code values are changed

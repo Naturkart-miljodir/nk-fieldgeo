@@ -1,0 +1,5 @@
+{
+  "error": "service_unavailable",
+  "error_description": "Service is temporarily unavailable for maintenance. Please try again later.",
+  "maintenance_end": "2023-11-01T14:00:00Z"
+}

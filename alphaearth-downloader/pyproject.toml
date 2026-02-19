@@ -1,0 +1,36 @@
+[project]
+name = "alphaearth"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.2.1",
+    "earthengine-api>=1.6.1",
+    "geopandas>=1.1.1",
+    "httpx>=0.28.1",
+    "loguru>=0.7.3",
+    "mgrs>=1.4.0",
+    "numpy>=2.3.2",
+    "pathlib>=1.0.1",
+    "pytest>=8.4.1",
+    "python-dotenv>=1.1.1",
+    "rasterio>=1.4.3",
+    "ruamel-yaml>=0.18.14",
+    "tqdm>=4.67.3",
+]
+
+[project.scripts]
+alphaearth = "alphaearth.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "coverage>=7.10.1",
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "ruff>=0.12.8",
+]
