@@ -15,9 +15,11 @@ updates:
       github-actions:
         patterns:
           - "*"
-  # Monthly updates for Python dependencies in all submodules
+  # Monthly updates for Python dependencies in all submodules (uv.lock)
+  # Check out known issues here: https://github.com/astral-sh/uv/issues/2512
+
   - directory: /alphaearth-downloader
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -25,12 +27,16 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      # geopandas depends on specific rasterio/numpy versions
+      geospatial:
         patterns:
-          - "*"
+          - "geopandas"
+          - "rasterio"
+          - "numpy"
+          - "mgrs"
 
   - directory: /cdse-download
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -38,12 +44,23 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      # geospatial stack with tight version coupling
+      geospatial:
         patterns:
-          - "*"
+          - "geopandas"
+          - "fiona"
+          - "shapely"
+          - "pyproj"
+          - "rasterio"
+          - "pandas"
+      # async HTTP stack
+      http:
+        patterns:
+          - "httpx"
+          - "aiofiles"
 
   - directory: /clms-download
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -51,12 +68,24 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      geospatial:
         patterns:
-          - "*"
+          - "geopandas"
+          - "shapely"
+          - "pandas"
+          - "owslib"
+      # auth-related packages
+      auth:
+        patterns:
+          - "cryptography"
+          - "pyjwt"
+      http:
+        patterns:
+          - "httpx"
+          - "aiofiles"
 
   - directory: /fiftyone_tools
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -64,12 +93,33 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      # torchvision pins torch, must update together
+      torch:
         patterns:
-          - "*"
+          - "torch"
+          - "torchvision"
+      geospatial:
+        patterns:
+          - "geopandas"
+          - "shapely"
+          - "rasterio"
+          - "pandas"
+      # HuggingFace ecosystem
+      huggingface:
+        patterns:
+          - "huggingface"
+          - "huggingface-hub"
+          - "datasets"
+      scientific:
+        patterns:
+          - "scikit-learn"
+          - "scipy"
+          - "numpy"
+          - "albumentations"
+          - "opencv-python-headless"
 
   - directory: /mspc
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -77,12 +127,22 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      # STAC ecosystem with interrelated versions
+      stac:
         patterns:
-          - "*"
+          - "pystac"
+          - "pystac-client"
+          - "planetary-computer"
+          - "odc-stac"
+      geospatial:
+        patterns:
+          - "geopandas"
+          - "rasterio"
+          - "xarray"
+          - "zarr"
 
   - directory: /NIN/nin-modelling
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -90,12 +150,19 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      geospatial:
         patterns:
-          - "*"
+          - "geopandas"
+          - "fiona"
+          - "pandas"
+      scientific:
+        patterns:
+          - "scikit-learn"
+          - "matplotlib"
+          - "seaborn"
 
   - directory: /OBIA
-    package-ecosystem: pip
+    package-ecosystem: uv
     rebase-strategy: auto
     target-branch: main
     schedule:
@@ -103,6 +170,16 @@ updates:
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
-      python-dependencies:
+      # torch must update alone or with related packages
+      torch:
         patterns:
-          - "*"
+          - "torch"
+      geospatial:
+        patterns:
+          - "geopandas"
+          - "rasterio"
+      scientific:
+        patterns:
+          - "scikit-learn"
+          - "scikit-image"
+          - "scipy"
