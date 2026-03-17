@@ -8,10 +8,101 @@ updates:
     rebase-strategy: auto
     target-branch: main
     schedule:
-      interval: "weekly"
+      interval: "monthly"
       time: "06:00"
       timezone: "Europe/Oslo"
     groups:
       github-actions:
+        patterns:
+          - "*"
+  # Monthly updates for Python dependencies in all submodules
+  - directory: /alphaearth-downloader
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - directory: /cdse-download
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - directory: /clms-download
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - directory: /fiftyone_tools
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - directory: /mspc
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - directory: /NIN/nin-modelling
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - directory: /OBIA
+    package-ecosystem: pip
+    rebase-strategy: auto
+    target-branch: main
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    groups:
+      python-dependencies:
         patterns:
           - "*"
