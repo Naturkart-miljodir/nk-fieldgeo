@@ -1,39 +1,132 @@
-# Fjellkartlegging
+# Norwegian Nature Map (Naturkart)
 
-Shared code and configuration for automated NiN (Natur i Norge) habitat type mapping of Norwegian mountain areas. The project classifies 14 NiN 3.0 hovedtyper across alpine and subalpine regions using remote sensing data.
+This repository contains code and configuration for automated nature mapping across Norwegian mountain, lowland, and marine areas using remote sensing data and predictive modelling.
 
-## Downloaders
+For **terrestrial areas** (Naturkart Fjell and Naturkart Lavland), the models classify nature types at the main type level according to [NiN 3.0](https://artsdatabanken.no/naturtyper/natur-i-norge/NIN-3.0-T-C-PE-NA).
 
-### Google Earth Engine downloader (alphaearth-downloader)
+For **marine areas** (Naturkart Marint), the models produce habitat maps based on drone, airbrone and satellite imagery. These habitat maps are subsequently used by [nkm-niva](https://github.com/naturkart-miljodir/nkm-niva) to classify marine nature types at the main type level according to [NiN 3.0](https://artsdatabanken.no/naturtyper/natur-i-norge/NIN-3.0-T-C-PE-NA-MB-NA-M).
+
+### Related repositories
+
+- **[github.com/naturkart-miljodir/nkm-seabee-ai](https://github.com/Naturkart-miljodir/nkm-seabee-ai)**: AI-based semantic segmentation of drone imagery to produce habitat maps used as training data for satellite-based habitat mapping.
+- **[github.com/naturkart-miljodir/nkm-niva](https://github.com/Naturkart-miljodir/nkm-niva)**: Predictive modelling using environmental variables, satellite-derived habitat maps, and directly mapped datasets to classify marine nature types at the main type level according to NiN 3.0.
+
+### Releases
+
+#### v1.0.0 – Naturkart Fjell, Naturkart Lavland and Naturkart Marint Habitat Maps 2026
+
+- **Delivery date:** December 2026
+- **Code delivery:** [GitHub Release v1.0.0](https://github.com/Naturkart-miljodir/nk-fieldgeo/releases/tag/v1.0.0)
+- **Report and Data delivery:** [Report and maps](https://dataleveranser.miljodirektoratet.no/nedlasting/c1a365bf-ddfd-49ed-af75-a6f9da8ad011/)
+
+### Resulting Products
+
+_List the main resulting datasetts, applications, or other products resulting from this project._
+
+| Product | Description | URL |
+| ------- | ----------- | --- |
+|         |             |     |
+
+### Repository Structure
+
+_Provide an overview of the repository structure here._
+
+```text
+nk-template/
+├── src/
+├── LICENSE
+└── README.md
+```
+
+## Prerequisites
+
+_Document all prerequisites needed to run the analysis and reproduce the results. Complete the relevant sections below and remove any sections that do not apply._
+
+- **Hardware:**
+  - **OS:** [name, version/build]
+  - **Memory (RAM):** [total GB, speed]
+  - **CPU:** [model, total cores/threads]
+  - **GPU:** [model, VRAM, driver/CUDA]
+  - **Storage:** [type, size]
+  - **Performance:** _Preferably specify expected runtime or benchmark tests for the analyses._
+- **Runtime environment:**
+  - **Container:** _Dockerfile, docker compose, and other relevant config files._
+  - **Local PC:** _OS and version/build, key system dependencies (e.g., GDAL), and any other dependencies required by Python/R packages._
+  - **Databricks:** _Databricks Runtime version, any cluster init scripts, or policy requirements._
+  - **Other runtime environments:** _Describe relevant configurations and system requirements._
+- **Software:**
+  - [Software (version ≥ x.x)]
+  - _Document all required software dependencies and versions (QGIS, ArcGIS Pro, E-cognition, FME, etc.)._
+- **AI tools:**
+  - [AI tool (model + version ≥ x.x)]
+  - _Document all AI tools and versions used (ChatGPT, Claude, etc.)._
+  - _Include all relevant instruction files (e.g., `AGENTS.md` or `CLAUDE.md`) in the repository._
+  - _Briefly describe how the AI tools were used (e.g., documentation, analysis, code generation)._
+- **Programming languages:**
+  - [Programming language (version ≥ x.x)]
+  - _Document all programming languages and versions used (Python, R, SQL, etc.)._
+- **Analysis environment definition:**
+  - All required packages, dependencies, and versions must be specified in an environment file stored in the repository.
+  - The environment file must be sufficient to recreate the analysis environment without manual installation or manual package/version specification.
+  - `renv.lock` (_recommended for R_), `pyproject.toml` (_recommended for Python_), `environment.yml`, `pixi.toml`, or `requirements.txt`.
+
+  **R environment:**
+  - We recommend using `renv` to manage packages and dependencies.
+  - Any system dependencies required to build or run packages (e.g., GDAL, PROJ, and GEOS for geospatial packages) must be documented.
+  - If installing system dependencies requires dedicated commands, we recommend including a script (e.g., `.sh`) that documents the installation steps.
+  - R version must be >4.4.
+
+  **Python environment:**
+  - We recommend using `uv` as the package manager and defining the environment in `pyproject.toml`.
+  - If conda support is required, we recommend using `pixi`.
+  - See the [uv-demo](https://github.com/miljodirektoratet/uv-demo) repository for recommended practices for Python development and reproducible environments.
+  - Python version must be >3.11.
+
+  **ArcPy environment:**
+  - For analyses using ArcPy, ArcGIS Pro's conda environment is recommended.
+  - The environment should be exported to an `environment.yml` file stored in the repository.
+  - See [gis-utils-public](https://github.com/miljodirektoratet/gis-utils-public) for recommended practices for ArcPy development and reproducible environments.
+
+## Installation
+
+_Provide installation instructions here._
+
+## Development Workflow
+
+_Provide instructions for the typical development workflow here (e.g. in which order to run scripts, how to test changes and how to make contributions)._
+
+### Downloaders
+
+#### Google Earth Engine downloader (alphaearth-downloader)
 Downloads and prepares AlphaEarth satellite embeddings, which are 64-band foundation model features used as input to both the OBIA and DL pipelines.
 
-### Copernicus Land Monitoring Service downloader (clms-download)
+#### Copernicus Land Monitoring Service downloader (clms-download)
 Downloads Sentinel-2-derived biophysical features (TPROD, SPROD, SOSV, AMPL). These were part of earlier model iterations but were dropped after AlphaEarth was integrated.
 
-### Copernicus Data Space Ecosystem downloader (cdse-download)
+#### Copernicus Data Space Ecosystem downloader (cdse-download)
 Downloads raw Sentinel-2 imagery. Handcrafted S2 features were initially part of the pipeline but were superseded by AlphaEarth. Some manually derived S2 features (e.g. snow season length) may still be reintroduced in later iterations. Can also be used to download Copernicus Contributing Missions (CCM) Optic data. For any Miljødirektoratet’s projects, access to CCM Optic data can be gained by sending an email to support@dataspace.copernicus.eu with project leader from MD's side.
 
-### Microsoft Planetary Computer CLI Tool (mspc)
+#### Microsoft Planetary Computer CLI Tool (mspc)
 A comprehensive command-line interface for accessing and downloading geospatial data from Microsoft Planetary Computer using STAC (SpatioTemporal Asset Catalog) APIs.
 
-## Data preparation
+### Data preparation
 
-### NIN
+#### NIN
 Toolkit for preparing NiN training data from heterogeneous sources (`nin-tools` CLI). Harmonizes datasets from multiple providers (FALK field/RS, SALLIR 2D photo-interpretation, Miljodirektoratet 5K/20K, ANO, AR50) into a standardized schema. Handles NiN 2.3 to 3.0 code conversion using lookup tables, quality filtering, geometry validation, spatial deduplication, and one-hot encoding. Config-driven YAML pipeline per dataset. Output is ML-ready GeoPackages filtered to the mountain AOI.
 
-### Ortho [^1]
+#### Ortho [^1]
 Preparation of the countrywide mosaic of ortho images over entire Norway at 1m, 50cm and 25cm resolution.
 
-### DTM [^1]
+#### DTM [^1]
 Preparation of the countrywide DTM. The 1m NDH can be downloaded from hoydedata.no. There is an ongoing effort generating the 50cm DTM based on the raw point cloud data.
 
-### TWI [^1]
+#### TWI [^1]
 Generation of 1m and 10m countrywide TWI from the 1m DTM.
 
-### Embeddings [^1]
+#### Embeddings [^1]
 Generation of ortho and dtm based DINOv3 and other foundation model embeddings for all NiN polygons.
 
-### Fiftyone-tools
+#### Fiftyone-tools
 Tool to prepare geospatial dataset into a format that can be ingested by fiftyone. Includes tools to: 
 - extract image samples from raster mosaics such as rgb aerial photography (image classification)
 - extract metadata from multiple rasters/geopackages and attached it to a dataset
@@ -42,9 +135,9 @@ Tool to prepare geospatial dataset into a format that can be ingested by fiftyon
 
 This tools is currently under significant development. New versions will be uploaded.
 
-## Modelling/Evaluation
+### Modelling/Evaluation
 
-### OBIA
+#### OBIA
 Object-Based Image Analysis pipeline (`fjelz` package). Segments the RGB orthophoto into superpixels using SLIC, then extracts per-segment features and classifies with a Random Forest.
 
 **Segmentation**: Masked SLIC on RGB, producing ~5000 segments per 1152x1152 window. Segments are vectorized to polygons and clipped at tile overlaps.
@@ -62,7 +155,7 @@ Object-Based Image Analysis pipeline (`fjelz` package). Segments the RGB orthoph
 - `fjelz test_pix` - Pixel-level evaluation. Rasterizes segment-level class probabilities back to the original pixel grid and computes metrics (F1, confusion matrix) against the rasterized test labels via `geoml` metrics.
 - `fjelz segment` - Generates SLIC segments without classification for a given AOI and exports them as vector polygons. Used to produce segmentation maps for fieldwork campaigns in which NiN data is collected.
 
-### GEOML [^2]
+#### GEOML [^2]
 
 `geoml` is a geospatial ML framework built on PyTorch Lightning that covers the entire deep learning pipeline: data loading, sampling, preprocessing, augmentation, training, evaluation, and prediction export. The full pipeline is defined declaratively in a single YAML config file. This repo contains two fjellkartlegging configs: `config_fjellkartlegging_unet.yaml` and `config_fjellkartlegging_fd.yaml`.
 
@@ -86,5 +179,13 @@ Object-Based Image Analysis pipeline (`fjelz` package). Segments the RGB orthoph
 
 **Prediction export**: `write_config` on the predict dataset defines output resolution, overlap handling, argmax mode, and nodata value for writing spatial predictions to raster.
 
-[^1]: Not considered core fjellkartlegging code and therefore not included in this repository. Available on request.
+## Documentation
+
+_Provide details about documentation here or refer to the /docs directory._
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+[^1]: Not considered core naturkart code and therefore not included in this repository. Available on request.
 [^2]: Only configuration files are included. The `geoml` framework is company IP and was developed outside this project.
